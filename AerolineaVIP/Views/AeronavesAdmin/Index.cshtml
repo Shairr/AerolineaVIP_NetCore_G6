@@ -1,0 +1,55 @@
+@**********************************************@
+@* Pantalla 19: Listado CRUD de Aeronaves (Flota Embraer Phenom 300E) *@
+@**********************************************@
+@model IEnumerable<AerolineaVIP.Models.Aeronave>
+@inject AerolineaVIP.Services.ServicioPermisos ServicioPermisos
+
+@{
+    ViewData["Title"] = "Administración de Aeronaves";
+    bool puedeCrear = await ServicioPermisos.TienePermisoAsync(User, "Aeronaves", "Crear");
+    bool puedeEditar = await ServicioPermisos.TienePermisoAsync(User, "Aeronaves", "Actualizar");
+    bool puedeEliminar = await ServicioPermisos.TienePermisoAsync(User, "Aeronaves", "Eliminar");
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge-role badge-role-administrador mb-1">Pantalla 19 · MongoDB</span>
+            <h1 class="h2 fw-bold mb-0">Flota de Aeronaves — Embraer Phenom 300E</h1>
+        </div>
+        @if (puedeCrear)
+        {
+            <a asp-action="Create" class="btn btn-avianca-primary">+ Nueva Aeronave</a>
+        }
+    </div>
+
+    <div class="row g-4">
+        @foreach (var item in Model)
+        {
+            <div class="col-md-4">
+                <div class="card card-avianca shadow-1 p-4 h-100 d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <h3 class="h4 fw-bold text-danger mb-0">@item.matricula</h3>
+                        <span class="badge @item.ClaseEstado rounded-pill px-3">@item.EstadoLegible</span>
+                    </div>
+                    <p class="fw-semibold text-dark mb-1">@item.ModeloCompleto</p>
+                    <p class="small text-secondary mb-3">
+                        Capacidad: <strong>@item.Capacidad asientos</strong> &bull; Vuelos registrados: <strong>@item.TotalVuelosAsignados</strong>
+                    </p>
+                    <div class="mt-auto pt-3 border-top d-flex gap-2 flex-wrap">
+                        <a asp-action="Details" asp-route-id="@item._id" class="btn btn-outline-secondary btn-sm rounded-pill px-3">Detalle</a>
+                        @if (puedeEditar)
+                        {
+                            <a asp-action="Edit" asp-route-id="@item._id" class="btn btn-outline-primary btn-sm rounded-pill px-3">Editar</a>
+                        }
+                        @if (puedeEliminar)
+                        {
+                            <a asp-action="Delete" asp-route-id="@item._id" class="btn btn-outline-danger btn-sm rounded-pill px-3">Eliminar</a>
+                        }
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@**********************************************@

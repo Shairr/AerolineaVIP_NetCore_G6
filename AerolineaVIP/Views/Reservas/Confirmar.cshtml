@@ -1,0 +1,79 @@
+@**********************************************@
+@* Pantalla 10: Confirmación de Reserva (Paso 3 — Bloqueo 20 min DP-07) *@
+@**********************************************@
+@model AerolineaVIP.Models.Vuelo
+
+@{
+    ViewData["Title"] = "Confirmar Reserva";
+    ViewData["PasoActual"] = 3;
+    var asientos = ViewBag.Asientos as List<string> ?? new List<string>();
+    var pasajeros = ViewBag.Pasajeros as List<AerolineaVIP.Models.Pasajero> ?? new List<AerolineaVIP.Models.Pasajero>();
+    decimal total = ViewBag.TotalEstimado as decimal? ?? 0m;
+}
+
+<div class="container my-4">
+    <partial name="_PasosReserva" />
+
+    <div class="card card-avianca shadow-2 p-4">
+        <span class="badge-role badge-role-cliente mb-2">Pantalla 10 · Paso 3</span>
+        <h1 class="h3 fw-bold mb-1">Confirmar Solicitud de Reserva</h1>
+        <p class="text-secondary small mb-4">
+            Al confirmar, el servidor revalidará la disponibilidad real en MongoDB y retendrá los asientos en estado <strong>PENDIENTE</strong> (color Morado) durante <strong>20 minutos</strong> (DP-07).
+        </p>
+
+        <div class="row g-4 mb-4">
+            <div class="col-md-6">
+                <div class="bg-light p-3 rounded-3 h-100">
+                    <h5 class="fw-bold text-danger mb-2">Itinerario Seleccionado</h5>
+                    <div><strong>Vuelo:</strong> @Model.CodigoVuelo (@Model.RutaTexto)</div>
+                    <div><strong>Fecha:</strong> @Model.DiaTexto, @Model.FechaTexto</div>
+                    <div><strong>Horario:</strong> @Model.HorarioTexto (@Model.DuracionTexto)</div>
+                    <div><strong>Aeronave:</strong> @Model.AeronaveTexto</div>
+                </div>
+            </div>
+            <div class="col-md-6">
+                <div class="bg-light p-3 rounded-3 h-100">
+                    <h5 class="fw-bold text-danger mb-2">Cotización Consolidada</h5>
+                    <div><strong>Pasajeros:</strong> @pasajeros.Count</div>
+                    <div><strong>Tarifa unitaria:</strong> @Model.PrecioTexto USD</div>
+                    <div class="h3 fw-bold text-dark mt-2 mb-0">Total: $ @total.ToString("N2") USD</div>
+                    <small class="text-muted">Una reserva creada no equivale a una compra pagada (RT-04).</small>
+                </div>
+            </div>
+        </div>
+
+        <h5 class="fw-bold mb-2">Pasajeros y Asientos</h5>
+        <table class="table align-middle mb-4">
+            <thead class="table-light">
+                <tr><th>Asiento</th><th>Documento</th><th>Pasajero</th><th>Tarifa</th></tr>
+            </thead>
+            <tbody>
+                @for (int i = 0; i < pasajeros.Count; i++)
+                {
+                    <tr>
+                        <td class="fw-bold text-danger">@(i < asientos.Count ? asientos[i] : "")</td>
+                        <td>@pasajeros[i].tipoDocumentoCodigo: @pasajeros[i].numeroDocumento</td>
+                        <td class="fw-semibold">@pasajeros[i].NombreCompleto</td>
+                        <td>@Model.PrecioTexto USD</td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+
+        <form asp-action="ConfirmarReserva" method="post">
+            @Html.AntiForgeryToken()
+            <div class="form-check mb-4">
+                <input class="form-check-input" type="checkbox" id="aceptaCondiciones" name="aceptaCondiciones" value="true" required />
+                <label class="form-check-label small" for="aceptaCondiciones">
+                    Acepto las condiciones operativas, la ventana de retención de 20 minutos para el pago y la política de cancelaciones (DP-07 / DP-08).
+                </label>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Pasajeros" class="btn btn-avianca-secondary">Volver a modificar</a>
+                <button type="submit" class="btn btn-avianca-primary">Confirmar Reserva y Pasar al Pago</button>
+            </div>
+        </form>
+    </div>
+</div>
+@**********************************************@

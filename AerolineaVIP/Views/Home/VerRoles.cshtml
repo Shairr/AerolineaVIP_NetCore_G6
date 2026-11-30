@@ -1,0 +1,44 @@
+@**********************************************@
+@* Observar el rol actual del usuario (según 02_guia_gestion_roles) *@
+@**********************************************@
+@{
+    ViewData["Title"] = "Mi Rol Asignado";
+    var roles = ViewBag.Roles as IList<string> ?? new List<string>();
+    var nombreUsuario = ViewBag.NombreUsuario as string ?? User.Identity?.Name ?? "";
+    var correoUsuario = ViewBag.CorreoUsuario as string ?? "";
+}
+
+<div class="container my-5 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 text-center p-4" style="max-width: 520px; width: 100%;">
+        @if (!roles.Any())
+        {
+            <div class="text-secondary py-3">
+                <h3 class="fw-bold mb-2">No tienes un rol asignado</h3>
+                <p class="text-muted mb-0">Comunícate con el Superusuario o Administrador para que te asigne un rol en el sistema.</p>
+            </div>
+        }
+        else
+        {
+            <div class="mb-3">
+                <h5 class="text-muted mb-1">Usuario: <strong class="text-dark">@nombreUsuario</strong></h5>
+                @if (!string.IsNullOrEmpty(correoUsuario))
+                {
+                    <div class="small text-secondary">@correoUsuario</div>
+                }
+                <h4 class="text-secondary mt-3">Rol(es) asignado(s):</h4>
+            </div>
+
+            @foreach (var rol in roles)
+            {
+                <div class="my-2">
+                    <span class="display-6 fw-bold text-danger text-uppercase d-block">@rol</span>
+                </div>
+            }
+
+            <div class="mt-4 pt-3 border-top">
+                <a asp-controller="Home" asp-action="Index" class="btn btn-avianca-primary">Volver al Inicio</a>
+            </div>
+        }
+    </div>
+</div>
+@**********************************************@

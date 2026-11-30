@@ -1,0 +1,38 @@
+@**********************************************@
+@* Eliminar Vuelo (siguiendo Guia_2_CRUD_Vuelos_AerolineaVIP) *@
+@**********************************************@
+@model AerolineaVIP.Models.Vuelo
+
+@{
+    ViewData["Title"] = "Eliminar Vuelo";
+}
+
+<div class="container my-4 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 p-4" style="max-width: 620px; width: 100%;">
+        <h1 class="h3 fw-bold text-danger mb-2">Eliminar Vuelo @Model.CodigoVuelo</h1>
+        <p class="text-secondary mb-3">¿Confirma que desea eliminar permanentemente este vuelo de MongoDB?</p>
+
+        <dl class="row bg-light p-3 rounded-3 mb-3">
+            <dt class="col-sm-4">Ruta</dt>
+            <dd class="col-sm-8 fw-bold">@Model.RutaTexto</dd>
+            <dt class="col-sm-4">Fecha</dt>
+            <dd class="col-sm-8">@Model.DiaTexto @Model.FechaTexto</dd>
+            <dt class="col-sm-4">Horario</dt>
+            <dd class="col-sm-8">@Model.HorarioTexto</dd>
+            <dt class="col-sm-4">Aeronave</dt>
+            <dd class="col-sm-8">@Model.AeronaveTexto</dd>
+            <dt class="col-sm-4">Estado</dt>
+            <dd class="col-sm-8">@Model.estado</dd>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model._id" method="post">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="_id" />
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-avianca-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Eliminar Vuelo</button>
+            </div>
+        </form>
+    </div>
+</div>
+@**********************************************@

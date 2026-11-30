@@ -1,0 +1,86 @@
+@**********************************************@
+@* Pantalla 14: Gestión de Reservas y Cancelaciones (DP-08) *@
+@**********************************************@
+@model AerolineaVIP.Models.Reserva
+
+@{
+    ViewData["Title"] = "Gestionar Reserva " + Model.codigoReserva;
+    bool permiteCancelar = ViewBag.PermiteCancelar as bool? ?? false;
+    string mensajePolitica = ViewBag.MensajePolitica as string ?? "";
+    decimal penalidad = ViewBag.Penalidad as decimal? ?? 0m;
+    decimal credito = ViewBag.CreditoAFavor as decimal? ?? 0m;
+}
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <span class="badge-role badge-role-cliente mb-1">Pantalla 14 · Gestión y Cancelación</span>
+            <h1 class="h2 fw-bold mb-0">Reserva @Model.codigoReserva</h1>
+        </div>
+        <a asp-action="MisReservas" class="btn btn-avianca-secondary">Volver a Mis Reservas</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card card-avianca shadow-1 p-4 mb-4">
+                <h4 class="fw-bold border-bottom pb-2 mb-3">Detalle de Pasajeros y Tramos</h4>
+                <dl class="row small mb-3">
+                    <dt class="col-sm-4 text-muted">Estado de reserva</dt>
+                    <dd class="col-sm-8"><span class="badge @Model.ClaseEstado">@Model.estado</span></dd>
+                    <dt class="col-sm-4 text-muted">Fecha de creación</dt>
+                    <dd class="col-sm-8">@Model.FechaCreacionTexto UTC</dd>
+                    <dt class="col-sm-4 text-muted">Total</dt>
+                    <dd class="col-sm-8 fw-bold text-danger">@Model.TotalTexto USD</dd>
+                </dl>
+
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Pasajero</th><th>Vuelo</th><th>Asiento</th><th>Estado</th><th>Check-in</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in Model.Asignaciones)
+                        {
+                            <tr>
+                                <td class="fw-semibold">@(a.PasajeroDetalle?.NombreCompleto ?? "Pasajero")</td>
+                                <td class="small">@(a.VueloDetalle?.RutaTexto ?? "—") (@(a.VueloDetalle?.FechaTexto ?? ""))</td>
+                                <td class="fw-bold text-danger">@a.CodigoAsiento</td>
+                                <td><span class="badge bg-light text-dark border">@a.estado</span></td>
+                                <td class="small">@(a.TieneCheckIn ? "Completado" : "Pendiente")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            <div class="card card-avianca shadow-1 p-4">
+                <h4 class="fw-bold border-bottom pb-2 mb-3">Política de Cancelación (DP-08)</h4>
+                <div class="alert @(permiteCancelar ? "alert-warning" : "alert-secondary") small">
+                    @mensajePolitica
+                </div>
+
+                @if (permiteCancelar)
+                {
+                    <dl class="row small mb-3">
+                        <dt class="col-7 text-muted">Penalidad estimada</dt>
+                        <dd class="col-5 text-end fw-bold">$ @penalidad.ToString("N2")</dd>
+                        <dt class="col-7 text-muted">Crédito académico a favor</dt>
+                        <dd class="col-5 text-end fw-bold text-success">$ @credito.ToString("N2")</dd>
+                    </dl>
+
+                    <form asp-action="Cancelar" method="post" onsubmit="return confirm('¿Confirma la cancelación definitiva de la reserva @Model.codigoReserva? Los asientos serán liberados inmediatamente.');">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="reservaId" value="@Model._id" />
+                        <div class="mb-3">
+                            <label for="motivo" class="form-label small fw-semibold">Motivo de cancelación (opcional)</label>
+                            <textarea id="motivo" name="motivo" rows="2" class="form-control" placeholder="Indica el motivo de la solicitud..."></textarea>
+                        </div>
+                        <button type="submit" class="btn btn-danger rounded-pill w-100 fw-bold">Solicitar Cancelación y Liberar Asientos</button>
+                    </form>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@**********************************************@

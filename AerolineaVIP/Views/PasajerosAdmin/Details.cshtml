@@ -1,0 +1,68 @@
+@**********************************************@
+@* Detalle de Pasajero e Historial de Vuelos (Pantalla 20) *@
+@**********************************************@
+@model AerolineaVIP.Models.Pasajero
+@{
+    ViewData["Title"] = "Pasajero " + Model.NombreCompleto;
+    var asignaciones = ViewBag.Asignaciones as List<AerolineaVIP.Models.Asignacion> ?? new List<AerolineaVIP.Models.Asignacion>();
+}
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold mb-0">@Model.NombreCompleto</h1>
+        <a asp-action="Index" class="btn btn-avianca-outline-sm">Volver a la lista</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card card-avianca shadow-1 p-4 h-100">
+                <h4 class="fw-bold mb-3 border-bottom pb-2">Ficha del Pasajero</h4>
+                <dl class="row mb-0">
+                    <dt class="col-sm-5 text-muted">Documento</dt>
+                    <dd class="col-sm-7 fw-bold">@Model.DocumentoTexto</dd>
+                    <dt class="col-sm-5 text-muted">Fecha nacimiento</dt>
+                    <dd class="col-sm-7">@Model.FechaNacimientoTexto</dd>
+                    <dt class="col-sm-5 text-muted">Correo</dt>
+                    <dd class="col-sm-7">@(Model.correo ?? "—")</dd>
+                    <dt class="col-sm-5 text-muted">Teléfono</dt>
+                    <dd class="col-sm-7">@(Model.telefono ?? "—")</dd>
+                    <dt class="col-sm-5 text-muted">Registro</dt>
+                    <dd class="col-sm-7">@Model.FechaRegistroTexto</dd>
+                </dl>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card card-avianca shadow-1 p-4 h-100">
+                <h4 class="fw-bold mb-3 border-bottom pb-2">Historial de Asignaciones</h4>
+                @if (asignaciones.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr><th>Vuelo</th><th>Fecha</th><th>Asiento</th><th>Importe</th><th>Estado</th><th>Check-in</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var a in asignaciones)
+                                {
+                                    <tr>
+                                        <td class="fw-semibold">@(a.VueloDetalle?.RutaTexto ?? a.vueloId)</td>
+                                        <td>@(a.VueloDetalle?.FechaTexto ?? "—")</td>
+                                        <td class="fw-bold text-danger">@a.CodigoAsiento</td>
+                                        <td>@a.ImporteTexto</td>
+                                        <td><span class="badge bg-light text-dark border">@a.estado</span></td>
+                                        <td>@(a.TieneCheckIn ? "Completado" : "Pendiente")</td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Este pasajero no registra asignaciones de vuelo todavía.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@**********************************************@

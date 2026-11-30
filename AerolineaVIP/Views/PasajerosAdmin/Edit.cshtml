@@ -1,0 +1,68 @@
+@**********************************************@
+@* Editar Pasajero (Pantalla 20) *@
+@**********************************************@
+@model AerolineaVIP.Models.Pasajero
+@{
+    ViewData["Title"] = "Editar Pasajero";
+}
+
+<div class="container my-4 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 p-4" style="max-width: 660px; width: 100%;">
+        <h1 class="h3 fw-bold mb-3">Editar Pasajero</h1>
+
+        <form asp-action="Edit" asp-route-id="@Model._id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <input type="hidden" asp-for="_id" />
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-5">
+                    <label asp-for="tipoDocumentoCodigo" class="form-label fw-semibold"></label>
+                    <select asp-for="tipoDocumentoCodigo" class="form-select" asp-items="ViewBag.TiposDocumento"></select>
+                    <span asp-validation-for="tipoDocumentoCodigo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-7">
+                    <label asp-for="numeroDocumento" class="form-label fw-semibold"></label>
+                    <input asp-for="numeroDocumento" class="form-control" />
+                    <span asp-validation-for="numeroDocumento" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="nombres" class="form-label fw-semibold"></label>
+                    <input asp-for="nombres" class="form-control" />
+                    <span asp-validation-for="nombres" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="apellidos" class="form-label fw-semibold"></label>
+                    <input asp-for="apellidos" class="form-control" />
+                    <span asp-validation-for="apellidos" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-4">
+                    <label asp-for="fechaNacimiento" class="form-label fw-semibold"></label>
+                    <input asp-for="fechaNacimiento" class="form-control" />
+                    <span asp-validation-for="fechaNacimiento" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="correo" class="form-label fw-semibold"></label>
+                    <input asp-for="correo" class="form-control" />
+                    <span asp-validation-for="correo" class="text-danger small"></span>
+                </div>
+                <div class="col-md-4">
+                    <label asp-for="telefono" class="form-label fw-semibold"></label>
+                    <input asp-for="telefono" class="form-control" />
+                    <span asp-validation-for="telefono" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-avianca-secondary">Volver</a>
+                <button type="submit" class="btn btn-avianca-primary">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+@**********************************************@

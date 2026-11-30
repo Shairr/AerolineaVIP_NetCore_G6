@@ -1,0 +1,85 @@
+@**********************************************@
+@* Pantalla 6: Resultados de Búsqueda y Horarios *@
+@**********************************************@
+@model IEnumerable<AerolineaVIP.Models.Vuelo>
+
+@{
+    ViewData["Title"] = "Resultados de Vuelos";
+    string origen = ViewBag.Origen as string ?? "UIO";
+    string destino = ViewBag.Destino as string ?? "GYE";
+    int pasajeros = ViewBag.Pasajeros as int? ?? 1;
+    bool esGalapagos = ViewBag.EsGalapagosConEscala as bool? ?? false;
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge-role badge-role-cliente mb-1">Pantalla 6 · Resultados</span>
+            <h1 class="h2 fw-bold mb-0">Resultados de Vuelos &mdash; @origen &rarr; @destino</h1>
+            <p class="text-secondary small mb-0">Pasajeros solicitados: <strong>@pasajeros</strong> @(esGalapagos ? "· Itinerario dominical de 4 tramos con escala en Guayaquil (DP-09/DP-10)" : "")</p>
+        </div>
+        <a asp-action="Buscar" class="btn btn-avianca-secondary">Modificar búsqueda</a>
+    </div>
+
+    @if (ViewBag.MensajeInformativo != null)
+    {
+        <div class="alert alert-info shadow-sm mb-4">@ViewBag.MensajeInformativo</div>
+    }
+
+    @if (!Model.Any())
+    {
+        <div class="card card-avianca shadow-1 p-5 text-center">
+            <h3 class="h4 fw-bold mb-2">Sin vuelos coincidentes</h3>
+            <p class="text-secondary mb-4">No existen vuelos programados para los criterios seleccionados. Verifique los días autorizados de operación.</p>
+            <a asp-action="Buscar" class="btn btn-avianca-primary">Intentar otra búsqueda</a>
+        </div>
+    }
+    else
+    {
+        <div class="d-flex flex-column gap-3">
+            @foreach (var vuelo in Model)
+            {
+                bool hayCupo = vuelo.TieneAeronave && (vuelo.AsientosDisponibles ?? 0) >= pasajeros && vuelo.estado != "COMPLETADO" && vuelo.estado != "CANCELADO";
+                <div class="card card-avianca card-avianca-interactive shadow-1 p-4">
+                    <div class="row align-items-center gy-3">
+                        <div class="col-md-3">
+                            <span class="badge bg-light text-danger border fw-bold mb-1">@vuelo.CodigoVuelo</span>
+                            <div class="h4 fw-bold mb-0">@vuelo.HorarioTexto</div>
+                            <div class="small text-secondary">@vuelo.DiaTexto, @vuelo.FechaTexto</div>
+                        </div>
+                        <div class="col-md-3">
+                            <div class="fw-bold text-dark">@vuelo.RutaTexto</div>
+                            <div class="small text-secondary">@vuelo.DuracionTexto &bull; @(vuelo.aeronave?.matricula ?? "Sin nave")</div>
+                            <span class="badge bg-light text-dark border mt-1">@vuelo.estado</span>
+                        </div>
+                        <div class="col-md-2 text-md-center">
+                            <div class="small text-muted">Asientos libres</div>
+                            <span class="badge @vuelo.ClaseDisponibilidad rounded-pill px-3 py-2">@vuelo.DisponibilidadTexto</span>
+                        </div>
+                        <div class="col-md-2 text-md-end">
+                            <div class="small text-muted">Tarifa por pasajero</div>
+                            <div class="h4 fw-bold text-danger mb-0">@vuelo.PrecioTexto</div>
+                            <div class="small text-muted">USD</div>
+                        </div>
+                        <div class="col-md-2 d-flex flex-column gap-2">
+                            <a asp-action="Disponibilidad" asp-route-id="@vuelo._id" asp-route-pasajeros="@pasajeros" class="btn btn-avianca-outline-sm w-100">
+                                Ver cabina
+                            </a>
+                            @if (hayCupo)
+                            {
+                                <a asp-controller="Reservas" asp-action="SeleccionarAsientos" asp-route-vueloId="@vuelo._id" asp-route-pasajeros="@pasajeros" class="btn btn-avianca-primary-sm w-100">
+                                    Seleccionar
+                                </a>
+                            }
+                            else
+                            {
+                                <button type="button" class="btn btn-secondary btn-sm rounded-pill w-100" disabled>No disponible</button>
+                            }
+                        </div>
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+@**********************************************@

@@ -1,0 +1,194 @@
+@**********************************************@
+@* Barra de Navegación Corporativa — Mapa de Navegación (Apartado 11.4.2) *@
+@**********************************************@
+@inject AerolineaVIP.Services.ServicioPermisos ServicioPermisos
+
+@{
+    var ctrl = ViewContext.RouteData.Values["controller"]?.ToString() ?? "";
+    var act = ViewContext.RouteData.Values["action"]?.ToString() ?? "";
+    bool autenticado = User.Identity?.IsAuthenticated == true;
+    bool esSuper = autenticado && User.IsInRole("Superusuario");
+    bool esAdmin = autenticado && User.IsInRole("Administrador");
+    bool esCounter = autenticado && User.IsInRole("Counter");
+    bool puedeVerDashboard = autenticado && (esSuper || await ServicioPermisos.TienePermisoAsync(User, "Dashboard", "Ver"));
+    bool puedeVerVuelos = autenticado && await ServicioPermisos.TienePermisoAsync(User, "Vuelos", "Ver");
+    bool puedeVerAeronaves = autenticado && await ServicioPermisos.TienePermisoAsync(User, "Aeronaves", "Ver");
+    bool puedeVerPasajeros = autenticado && await ServicioPermisos.TienePermisoAsync(User, "Pasajeros", "Ver");
+    bool puedeVerRutas = autenticado && await ServicioPermisos.TienePermisoAsync(User, "Rutas", "Ver");
+    bool puedeVerAeropuertos = autenticado && await ServicioPermisos.TienePermisoAsync(User, "Aeropuertos", "Ver");
+    bool puedeVerItinerarios = autenticado && await ServicioPermisos.TienePermisoAsync(User, "Itinerarios", "Ver");
+    bool puedeVerReportes = autenticado && await ServicioPermisos.TienePermisoAsync(User, "Reportes", "Ver");
+    bool tieneAlgunaGestion = puedeVerVuelos || puedeVerAeronaves || puedeVerPasajeros || puedeVerRutas || puedeVerAeropuertos || puedeVerItinerarios || puedeVerReportes;
+}
+
+<header>
+    <nav class="navbar navbar-expand-lg navbar-avianca fixed-top" aria-label="Navegación principal">
+        <div class="container">
+            <a class="navbar-brand-avianca" asp-area="" asp-controller="Home" asp-action="Index" title="Aerolínea VIP - Inicio">
+                <span class="brand-icon-flight" aria-hidden="true">
+                    <svg width="18" height="18" viewBox="0 0 24 24" fill="currentColor">
+                        <path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z" />
+                    </svg>
+                </span>
+                <span>AEROLÍNEA <span class="brand-text-accent">VIP</span></span>
+                <span class="brand-badge-tag">EXECUTIVE</span>
+            </a>
+
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPrincipal"
+                    aria-controls="navbarPrincipal" aria-expanded="false" aria-label="Alternar navegación">
+                <span class="navbar-toggler-icon"></span>
+            </button>
+
+            <div class="collapse navbar-collapse justify-content-between" id="navbarPrincipal">
+                <ul class="navbar-nav mx-auto mb-2 mb-lg-0">
+                    <li class="nav-item">
+                        <a class="nav-link-avianca @(ctrl == "Home" && act == "Index" ? "active" : "")"
+                           asp-area="" asp-controller="Home" asp-action="Index">Inicio</a>
+                    </li>
+                    <li class="nav-item">
+                        <a class="nav-link-avianca @(ctrl == "Vuelos" ? "active" : "")"
+                           asp-area="" asp-controller="Vuelos" asp-action="Buscar">Buscar Vuelos</a>
+                    </li>
+
+                    @if (autenticado)
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link-avianca @(ctrl == "Reservas" ? "active" : "")"
+                               asp-area="" asp-controller="Reservas" asp-action="MisReservas">
+                                @(esCounter || esAdmin || esSuper ? "Reservas" : "Mis Reservas")
+                            </a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link-avianca @(ctrl == "CheckIn" ? "active" : "")"
+                               asp-area="" asp-controller="CheckIn" asp-action="Index">Check-in</a>
+                        </li>
+
+                        @if (puedeVerDashboard)
+                        {
+                            <li class="nav-item">
+                                <a class="nav-link-avianca @(ctrl == "Admin" && act == "Index" ? "active" : "")"
+                                   asp-area="" asp-controller="Admin" asp-action="Index">Dashboard</a>
+                            </li>
+                        }
+
+                        @if (tieneAlgunaGestion)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link-avianca dropdown-toggle @(ctrl.EndsWith("Admin") || (ctrl == "Admin" && act == "Reportes") ? "active" : "")"
+                                   href="#" id="adminDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Operación
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-avianca" aria-labelledby="adminDropdown">
+                                    @if (puedeVerVuelos)
+                                    {
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="VuelosAdmin" asp-action="Index">Vuelos Programados (P18)</a></li>
+                                    }
+                                    @if (puedeVerAeronaves)
+                                    {
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="AeronavesAdmin" asp-action="Index">Flota Phenom 300E (P19)</a></li>
+                                    }
+                                    @if (puedeVerPasajeros)
+                                    {
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="PasajerosAdmin" asp-action="Index">Pasajeros (P20)</a></li>
+                                    }
+                                    @if (puedeVerRutas)
+                                    {
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="RutasAdmin" asp-action="Index">Rutas y Frecuencias</a></li>
+                                    }
+                                    @if (puedeVerAeropuertos)
+                                    {
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="AeropuertosAdmin" asp-action="Index">Aeropuertos</a></li>
+                                    }
+                                    @if (puedeVerItinerarios)
+                                    {
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="ItinerariosAdmin" asp-action="Index">Itinerarios</a></li>
+                                    }
+                                    @if (puedeVerReportes)
+                                    {
+                                        <li><hr class="dropdown-divider-avianca" /></li>
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="Admin" asp-action="Reportes">Reportes (P21)</a></li>
+                                    }
+                                </ul>
+                            </li>
+                        }
+
+                        @if (esSuper || esAdmin)
+                        {
+                            <li class="nav-item dropdown">
+                                <a class="nav-link-avianca dropdown-toggle @(ctrl == "Roles" || ctrl == "Permisos" || ctrl == "Usuarios" ? "active" : "")"
+                                   href="#" id="seguridadDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
+                                    Seguridad
+                                </a>
+                                <ul class="dropdown-menu dropdown-menu-avianca" aria-labelledby="seguridadDropdown">
+                                    @if (esSuper)
+                                    {
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="Roles" asp-action="Index">Gestión de Roles</a></li>
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="Permisos" asp-action="Listar">Gestión de Permisos</a></li>
+                                    }
+                                    <li><a class="dropdown-item-avianca" asp-area="" asp-controller="Usuarios" asp-action="Index">Usuarios y Roles</a></li>
+                                </ul>
+                            </li>
+                        }
+                    }
+                    else
+                    {
+                        <li class="nav-item">
+                            <a class="nav-link-avianca @(ctrl == "Home" && act == "About" ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="About">Acerca de</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link-avianca @(ctrl == "Home" && act == "Contact" ? "active" : "")"
+                               asp-area="" asp-controller="Home" asp-action="Contact">Contacto</a>
+                        </li>
+                    }
+                </ul>
+
+                <div class="d-flex align-items-center gap-2 mt-3 mt-lg-0">
+                    @if (autenticado)
+                    {
+                        @if (esSuper)
+                        {
+                            <span class="badge-role badge-role-superusuario">Superusuario</span>
+                        }
+                        else if (esAdmin)
+                        {
+                            <span class="badge-role badge-role-administrador">Administrador</span>
+                        }
+                        else if (esCounter)
+                        {
+                            <span class="badge-role badge-role-counter">Counter</span>
+                        }
+                        else
+                        {
+                            <span class="badge-role badge-role-pasajero">Pasajero</span>
+                        }
+
+                        <div class="dropdown">
+                            <button class="btn btn-avianca-outline-sm dropdown-toggle" type="button" id="userMenuBtn" data-bs-toggle="dropdown" aria-expanded="false">
+                                @User.Identity?.Name
+                            </button>
+                            <ul class="dropdown-menu dropdown-menu-end dropdown-menu-avianca" aria-labelledby="userMenuBtn">
+                                <li><a class="dropdown-item-avianca" asp-area="" asp-controller="Home" asp-action="VerRoles">Ver mi rol</a></li>
+                                <li><a class="dropdown-item-avianca" asp-area="" asp-controller="Reservas" asp-action="MisReservas">Mis Reservas</a></li>
+                                <li><hr class="dropdown-divider-avianca" /></li>
+                                <li>
+                                    <form asp-area="Identity" asp-page="/Account/Logout" asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })" method="post" class="m-0">
+                                        <button type="submit" class="dropdown-item-avianca text-danger border-0 bg-transparent w-100 text-start">
+                                            Cerrar Sesión
+                                        </button>
+                                    </form>
+                                </li>
+                            </ul>
+                        </div>
+                    }
+                    else
+                    {
+                        <a asp-area="Identity" asp-page="/Account/Login" class="btn btn-avianca-outline-sm">Iniciar Sesión</a>
+                        <a asp-area="Identity" asp-page="/Account/Register" class="btn btn-avianca-primary-sm">Registrarse</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </nav>
+</header>
+@**********************************************@

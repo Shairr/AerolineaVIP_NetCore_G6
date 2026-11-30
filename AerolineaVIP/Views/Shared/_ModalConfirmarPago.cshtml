@@ -1,0 +1,29 @@
+@**********************************************@
+@* Modal de Confirmación Explícita de Pago Simulado (DP-06) *@
+@**********************************************@
+<div class="modal fade" id="modalConfirmarPago" tabindex="-1" aria-labelledby="modalConfirmarPagoLabel" aria-hidden="true">
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content border-0 shadow-3">
+            <div class="modal-header bg-dark text-white">
+                <h5 class="modal-title text-white fw-bold" id="modalConfirmarPagoLabel">Confirmación de Pago Simulado</h5>
+                <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
+            </div>
+            <div class="modal-body p-4">
+                <p class="mb-3">
+                    Está a punto de procesar un <strong>pago simulado académico</strong> en Aerolínea VIP.
+                    Por seguridad (DP-06), el número completo de tarjeta, fecha de vencimiento y CVV <strong>no se almacenan</strong> en la base de datos.
+                </p>
+                <div class="alert alert-light border small mb-0">
+                    <div><strong>Reserva:</strong> <span id="modalResumenReserva">—</span></div>
+                    <div><strong>Total a pagar:</strong> <span id="modalResumenMonto" class="text-danger fw-bold">—</span></div>
+                    <div class="text-muted mt-1">Nota de prueba: tarjetas terminadas en <code>0000</code> simulan rechazo.</div>
+                </div>
+            </div>
+            <div class="modal-footer border-0">
+                <button type="button" class="btn btn-avianca-secondary" data-bs-dismiss="modal">Revisar datos</button>
+                <button type="button" id="btnConfirmarPagoModal" class="btn btn-avianca-primary">Confirmar y Pagar</button>
+            </div>
+        </div>
+    </div>
+</div>
+@**********************************************@

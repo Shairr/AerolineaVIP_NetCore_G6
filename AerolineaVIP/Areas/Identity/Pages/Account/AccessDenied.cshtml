@@ -1,0 +1,22 @@
+@**********************************************@
+@* Acceso Denegado (RF-005) *@
+@**********************************************@
+@page
+@model AccessDeniedModel
+@{
+    ViewData["Title"] = "Acceso Denegado";
+}
+
+<div class="container my-5 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 p-5 text-center" style="max-width: 560px; width: 100%;">
+        <h1 class="h2 fw-bold text-danger mb-3">Acceso No Autorizado</h1>
+        <p class="text-secondary mb-4">
+            Tu rol o permisos asignados actualmente no permiten realizar esta operación. Si requieres acceso, comunícate con el Superusuario o Administrador del sistema.
+        </p>
+        <div class="d-flex justify-content-center gap-2">
+            <a asp-controller="Home" asp-action="Index" class="btn btn-avianca-primary">Ir al inicio</a>
+            <a asp-controller="Home" asp-action="VerRoles" class="btn btn-avianca-secondary">Ver mi rol</a>
+        </div>
+    </div>
+</div>
+@**********************************************@

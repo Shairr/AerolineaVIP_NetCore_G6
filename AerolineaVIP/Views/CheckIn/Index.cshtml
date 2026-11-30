@@ -1,0 +1,140 @@
+@**********************************************@
+@* Pantalla 15: Check-in en Línea (DP-12 / RF-035 a RF-037) *@
+@**********************************************@
+@model AerolineaVIP.Models.Reserva?
+
+@{
+    ViewData["Title"] = "Check-in en Línea";
+    bool esCounterOAdmin = ViewBag.EsCounterOAdmin as bool? ?? false;
+    ViewData["SoloLectura"] = true;
+}
+
+<div class="container my-4">
+    <div class="mb-4">
+        <span class="badge-role badge-role-cliente mb-1">Pantalla 15 · Check-in Online</span>
+        <h1 class="h2 fw-bold mb-1">Check-in en Línea</h1>
+        <p class="text-secondary mb-0">
+            Ingresa el código de reserva para verificar elegibilidad (reserva CONFIRMADA y compra PAGADA; ventana web 24h a 2h antes del vuelo según DP-12).
+        </p>
+    </div>
+
+    <form asp-action="Index" method="get" class="card card-avianca shadow-1 p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-8">
+                <label class="form-label fw-semibold small">Código de reserva</label>
+                <input type="text" name="codigoReserva" value="@ViewBag.CodigoBuscado" class="form-control text-uppercase" placeholder="Ej: RV00000001" />
+            </div>
+            <div class="col-md-4 d-flex gap-2">
+                <button type="submit" class="btn btn-avianca-primary-sm flex-grow-1">Buscar reserva</button>
+                <a asp-controller="Reservas" asp-action="MisReservas" class="btn btn-avianca-outline-sm">Mis Reservas</a>
+            </div>
+        </div>
+    </form>
+
+    @if (Model == null)
+    {
+        <div class="card card-avianca shadow-1 p-5 text-center">
+            <h3 class="h4 fw-bold mb-2">Sin reserva seleccionada</h3>
+            <p class="text-secondary mb-3">Ingresa un código de reserva confirmado o consulta tus reservas activas.</p>
+            <a asp-controller="Reservas" asp-action="MisReservas" class="btn btn-avianca-primary">Ver Mis Reservas</a>
+        </div>
+    }
+    else
+    {
+        <div class="row g-4">
+            <div class="col-lg-7">
+                <div class="card card-avianca shadow-1 p-4">
+                    <div class="d-flex justify-content-between align-items-center mb-3 border-bottom pb-2">
+                        <div>
+                            <h3 class="h4 fw-bold text-danger mb-0">Reserva @Model.codigoReserva</h3>
+                            @if (Model.VueloPrincipal != null)
+                            {
+                                <div class="small text-secondary">@Model.VueloPrincipal.RutaTexto &bull; @Model.VueloPrincipal.FechaTexto &bull; @Model.VueloPrincipal.HorarioTexto</div>
+                            }
+                        </div>
+                        <span class="badge @Model.ClaseEstado rounded-pill px-3 py-2">@Model.estado</span>
+                    </div>
+
+                    <form asp-action="Procesar" method="post">
+                        @Html.AntiForgeryToken()
+                        <input type="hidden" name="reservaId" value="@Model._id" />
+
+                        <div class="table-responsive mb-3">
+                            <table class="table align-middle mb-0">
+                                <thead class="table-light">
+                                    <tr><th>Elegir</th><th>Pasajero</th><th>Documento</th><th>Asiento</th><th>Estado</th></tr>
+                                </thead>
+                                <tbody>
+                                    @foreach (var asig in Model.Asignaciones)
+                                    {
+                                        var eval = asig.EvaluarElegibilidadCheckIn(Model, Model.CompraAsociada, esCounterOAdmin);
+                                        <tr>
+                                            <td>
+                                                @if (eval.Elegible)
+                                                {
+                                                    <input type="checkbox" class="form-check-input" name="asignacionesSeleccionadas" value="@asig._id" checked />
+                                                }
+                                                else
+                                                {
+                                                    <input type="checkbox" class="form-check-input" disabled />
+                                                }
+                                            </td>
+                                            <td class="fw-semibold">@(asig.PasajeroDetalle?.NombreCompleto ?? "Pasajero")</td>
+                                            <td class="small">@(asig.PasajeroDetalle?.numeroDocumento ?? "—")</td>
+                                            <td class="fw-bold text-danger">@asig.CodigoAsiento</td>
+                                            <td class="small">
+                                                @if (asig.TieneCheckIn)
+                                                {
+                                                    <span class="badge bg-success">Check-in Completado</span>
+                                                }
+                                                else if (eval.Elegible)
+                                                {
+                                                    <span class="badge bg-info text-dark">Elegible</span>
+                                                }
+                                                else
+                                                {
+                                                    <span class="text-danger">@eval.Motivo</span>
+                                                }
+                                            </td>
+                                        </tr>
+                                    }
+                                </tbody>
+                            </table>
+                        </div>
+
+                        <div class="form-check mb-4">
+                            <input class="form-check-input" type="checkbox" id="declaraSeguridad" name="declaraSeguridad" value="true" required />
+                            <label class="form-check-label small" for="declaraSeguridad">
+                                Declaro que el equipaje cumple la normativa de seguridad aeronáutica (sin artículos peligrosos) y confirmo mi registro de embarque.
+                            </label>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            @if (Model.Asignaciones.Any(a => a.EvaluarElegibilidadCheckIn(Model, Model.CompraAsociada, esCounterOAdmin).Elegible))
+                            {
+                                <button type="submit" class="btn btn-avianca-primary">Confirmar Check-in</button>
+                            }
+                            @if (Model.TieneCheckInCompletado)
+                            {
+                                <a asp-action="PaseAbordar" asp-route-reservaId="@Model._id" class="btn btn-avianca-secondary">
+                                    Ver Pase de Abordar VIP
+                                </a>
+                            }
+                        </div>
+                    </form>
+                </div>
+            </div>
+
+            @if (Model.VueloPrincipal != null)
+            {
+                <div class="col-lg-5">
+                    <div class="card card-avianca shadow-1 p-4">
+                        <h5 class="fw-bold text-center mb-2">Cabina Phenom 300E</h5>
+                        <partial name="_MapaAsientos" model="Model.VueloPrincipal" />
+                    </div>
+                </div>
+            }
+        </div>
+    }
+</div>
+@**********************************************@

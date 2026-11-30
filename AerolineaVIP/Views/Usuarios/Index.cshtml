@@ -1,0 +1,75 @@
+@**********************************************@
+@* Gestión de Usuarios y Roles (MOD-11 — sin ViewModel) *@
+@**********************************************@
+@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityUser>
+
+@{
+    ViewData["Title"] = "Gestión de Usuarios y Roles";
+    var rolesPorUsuario = ViewBag.RolesPorUsuario as Dictionary<string, IList<string>> ?? new Dictionary<string, IList<string>>();
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Gestión de Usuarios y Roles</h1>
+            <p class="text-secondary mb-0">Cuentas registradas en SQL Server (ASP.NET Core Identity) y sus roles asignados.</p>
+        </div>
+        @if (User.IsInRole("Superusuario"))
+        {
+            <a asp-action="Create" class="btn btn-avianca-primary">+ Nuevo Usuario</a>
+        }
+    </div>
+
+    <div class="card card-avianca border-0 shadow-1">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-4 py-3">Usuario</th>
+                            <th class="py-3">Correo Electrónico</th>
+                            <th class="py-3">Roles Asignados</th>
+                            <th class="text-center py-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var user in Model)
+                        {
+                            var roles = rolesPorUsuario.ContainsKey(user.Id) ? rolesPorUsuario[user.Id] : new List<string>();
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">@user.UserName</td>
+                                <td>@user.Email</td>
+                                <td>
+                                    @if (roles.Any())
+                                    {
+                                        foreach (var rol in roles)
+                                        {
+                                            string clase = rol.ToLowerInvariant() switch
+                                            {
+                                                "superusuario" => "badge-role badge-role-superusuario",
+                                                "administrador" => "badge-role badge-role-administrador",
+                                                "counter" => "badge-role badge-role-counter",
+                                                _ => "badge-role badge-role-pasajero"
+                                            };
+                                            <span class="@clase me-1">@rol</span>
+                                        }
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Sin roles</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <a asp-action="EditarRoles" asp-route-usuarioId="@user.Id" class="btn btn-avianca-outline-sm">
+                                        Editar Roles
+                                    </a>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@**********************************************@

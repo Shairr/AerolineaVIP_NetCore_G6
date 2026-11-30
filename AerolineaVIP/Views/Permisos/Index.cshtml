@@ -1,0 +1,83 @@
+@**********************************************@
+@* Matriz de Switches de Permisos por Rol (MOD-11 — AspNetRoleClaims) *@
+@**********************************************@
+@model Microsoft.AspNetCore.Identity.IdentityRole
+
+@{
+    ViewData["Title"] = "Configurar Permisos";
+    var permisosActivos = ViewBag.PermisosActivos as List<string> ?? new List<string>();
+    var modulos = new[]
+    {
+        new { Clave = "Dashboard", Nombre = "Dashboard Operacional (MOD-12)" },
+        new { Clave = "Vuelos", Nombre = "Vuelos Programados (Pantalla 18)" },
+        new { Clave = "Aeronaves", Nombre = "Flota Phenom 300E (Pantalla 19)" },
+        new { Clave = "Pasajeros", Nombre = "Pasajeros Registrados (Pantalla 20)" },
+        new { Clave = "Rutas", Nombre = "Rutas y Frecuencias" },
+        new { Clave = "Aeropuertos", Nombre = "Aeropuertos Autorizados" },
+        new { Clave = "Itinerarios", Nombre = "Itinerarios y Tramos" },
+        new { Clave = "Reservas", Nombre = "Reservas y Asistencia Counter" },
+        new { Clave = "Reportes", Nombre = "Consultas y Reportes (Pantalla 21)" }
+    };
+    var acciones = new[] { "Ver", "Crear", "Actualizar", "Eliminar" };
+}
+
+<div class="container my-4">
+    <div class="mb-4">
+        <h1 class="h2 fw-bold mb-1">Configurar Permisos del Rol</h1>
+        <p class="text-secondary mb-0">Los cambios se guardan directamente como claims <code>Permission</code> en SQL Server (<code>AspNetRoleClaims</code>).</p>
+    </div>
+
+    <form asp-action="Guardar" method="post">
+        @Html.AntiForgeryToken()
+        <input type="hidden" name="rolId" value="@Model.Id" />
+
+        <div class="card card-avianca shadow-1 p-4">
+            <div class="alert alert-light border rounded-3 mb-4 fw-bold text-center text-dark">
+                Rol seleccionado: <span class="text-danger">@Model.Name</span>
+            </div>
+
+            <div class="table-responsive">
+                <table class="table align-middle text-center">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="text-start ps-3">Módulo del Sistema</th>
+                            <th>Ver</th>
+                            <th>Crear</th>
+                            <th>Actualizar</th>
+                            <th>Eliminar</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var mod in modulos)
+                        {
+                            <tr>
+                                <td class="text-start ps-3 fw-semibold">@mod.Nombre</td>
+                                @foreach (var accion in acciones)
+                                {
+                                    string valorPermiso = $"{mod.Clave}.{accion}";
+                                    bool estaActivo = permisosActivos.Contains(valorPermiso);
+                                    <td>
+                                        <div class="form-check form-switch d-inline-block">
+                                            <input class="form-check-input"
+                                                   type="checkbox"
+                                                   role="switch"
+                                                   name="permisosSeleccionados"
+                                                   value="@valorPermiso"
+                                                   @(estaActivo ? "checked" : "") />
+                                        </div>
+                                    </td>
+                                }
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="d-flex justify-content-between mt-4">
+                <a asp-action="Listar" class="btn btn-avianca-secondary">Volver</a>
+                <button type="submit" class="btn btn-avianca-primary">Guardar Cambios</button>
+            </div>
+        </div>
+    </form>
+</div>
+@**********************************************@

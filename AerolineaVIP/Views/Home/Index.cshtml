@@ -1,0 +1,213 @@
+@**********************************************@
+@* Pantalla 1: Página de Inicio — Aerolínea VIP (Identidad Grupo 6 estilo Avianca) *@
+@**********************************************@
+@model IEnumerable<AerolineaVIP.Models.Ruta>
+
+@{
+    ViewData["Title"] = "Vuelos Privados Ejecutivos";
+    var aeropuertos = ViewBag.Aeropuertos as List<AerolineaVIP.Models.Aeropuerto> ?? new List<AerolineaVIP.Models.Aeropuerto>();
+    var aeronaveInsignia = ViewBag.AeronaveInsignia as AerolineaVIP.Models.Aeronave;
+    string fechaSugerida = ViewBag.FechaSugerida as string ?? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+}
+
+<section class="hero-avianca py-5 mb-5">
+    <div class="row align-items-center gy-4">
+        <div class="col-lg-7">
+            <span class="badge-role badge-role-cliente mb-3">Vuelos Ejecutivos Privados</span>
+            <h1 class="display-5 fw-bold mb-3 text-dark">
+                Vuela a tu próximo destino
+                <span class="text-danger d-block">Viajes privados con atención personalizada</span>
+            </h1>
+            <p class="lead text-secondary mb-4">
+                Experimenta el máximo confort, puntualidad y privacidad a bordo de nuestra exclusiva flota
+                <strong>Embraer Phenom 300E</strong>, diseñada para conectar los principales destinos de Ecuador.
+            </p>
+            <div class="d-flex flex-wrap gap-3">
+                <a href="#buscador-rapido" class="btn btn-avianca-primary">Reservar Vuelo Ahora</a>
+                <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-avianca-secondary">Buscador Avanzado</a>
+            </div>
+        </div>
+
+        <div class="col-lg-5 text-center">
+            <div class="card card-avianca p-4 shadow-sm border-0 bg-light">
+                <div class="d-flex align-items-center justify-content-between mb-3">
+                    <span class="badge bg-danger text-white px-3 py-2 rounded-pill">Aeronave Insignia</span>
+                    <span class="text-muted fw-bold">Capacidad: @(aeronaveInsignia?.Capacidad ?? 7) plazas</span>
+                </div>
+                <h4 class="mb-2 text-dark">@(aeronaveInsignia?.ModeloCompleto ?? "Embraer Phenom 300E")</h4>
+                <p class="small text-secondary mb-3">
+                    Configuración ejecutiva club seating (7 asientos de ventanilla: 1D, 2I, 2D, 3I, 3D, 4I, 4D) y atención VIP.
+                </p>
+                <div class="row g-2 text-center pt-2 border-top">
+                    <div class="col-4">
+                        <span class="d-block fw-bold text-danger">3 Jets</span>
+                        <small class="text-muted">AV-01 a AV-03</small>
+                    </div>
+                    <div class="col-4">
+                        <span class="d-block fw-bold text-danger">7</span>
+                        <small class="text-muted">Asientos VIP</small>
+                    </div>
+                    <div class="col-4">
+                        <span class="d-block fw-bold text-danger">4</span>
+                        <small class="text-muted">Destinos EC</small>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</section>
+
+<section id="buscador-rapido" class="mb-5">
+    <div class="card card-avianca shadow-3 p-4 border-0">
+        <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 border-bottom pb-2 gap-2">
+            <h2 class="h4 mb-0 text-dark">Encuentra tu vuelo privado</h2>
+            <span class="small text-muted">Horarios sujetos a la programación establecida y disponibilidad real en MongoDB</span>
+        </div>
+
+        <form asp-controller="Vuelos" asp-action="Resultados" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="origenSelect" class="form-label fw-bold text-dark small mb-1">Origen</label>
+                <select id="origenSelect" name="origen" class="form-select">
+                    @foreach (var aero in aeropuertos)
+                    {
+                        if (aero.codigoIATA == "UIO")
+                        {
+                            <option value="@aero.codigoIATA" selected>@aero.localidad (@aero.codigoIATA)</option>
+                        }
+                        else
+                        {
+                            <option value="@aero.codigoIATA">@aero.localidad (@aero.codigoIATA)</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="destinoSelect" class="form-label fw-bold text-dark small mb-1">Destino</label>
+                <select id="destinoSelect" name="destino" class="form-select">
+                    @foreach (var aero in aeropuertos)
+                    {
+                        if (aero.codigoIATA == "GYE")
+                        {
+                            <option value="@aero.codigoIATA" selected>@aero.localidad (@aero.codigoIATA)</option>
+                        }
+                        else if (aero.codigoIATA != "UIO")
+                        {
+                            <option value="@aero.codigoIATA">@aero.localidad (@aero.codigoIATA)</option>
+                        }
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-3">
+                <label for="fechaSalida" class="form-label fw-bold text-dark small mb-1">Fecha de Salida</label>
+                <input type="date" id="fechaSalida" name="fechaSalida" class="form-control" value="@fechaSugerida" />
+            </div>
+
+            <div class="col-md-1">
+                <label for="pasajerosInput" class="form-label fw-bold text-dark small mb-1">Pasajeros</label>
+                <select id="pasajerosInput" name="pasajeros" class="form-select">
+                    @for (int i = 1; i <= 7; i++)
+                    {
+                        <option value="@i">@i</option>
+                    }
+                </select>
+            </div>
+
+            <div class="col-md-2">
+                <button type="submit" class="btn btn-avianca-primary w-100">Buscar vuelos</button>
+            </div>
+        </form>
+    </div>
+</section>
+
+<section id="destinos" class="mb-5">
+    <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
+        <div>
+            <h2 class="h3 fw-bold mb-1">Destinos autorizados en Ecuador</h2>
+            <p class="text-secondary mb-0 small">Operaciones regulares desde Quito (UIO) consultadas en tiempo real desde MongoDB</p>
+        </div>
+        <a asp-controller="Vuelos" asp-action="Buscar" class="text-danger fw-bold small">Ver todas las frecuencias &rarr;</a>
+    </div>
+
+    <div class="row g-4">
+        @foreach (var ruta in Model)
+        {
+            bool esGalapagos = ruta.destino.codigoIATA == "GPS";
+            <div class="col-md-4">
+                <div class="card card-avianca card-avianca-interactive h-100 p-4 border d-flex flex-column">
+                    <div class="d-flex justify-content-between align-items-start mb-3">
+                        <span class="badge bg-light text-danger fw-bold border">
+                            @(esGalapagos ? "UIO → GYE → GPS" : ruta.RutaTexto)
+                        </span>
+                        <span class="badge bg-danger text-white rounded-pill px-2 py-1 small">
+                            @(esGalapagos ? "Escala GYE" : "Directo")
+                        </span>
+                    </div>
+
+                    <h3 class="h4 fw-bold mb-2">@ruta.destino.localidad</h3>
+                    <p class="text-secondary small mb-3">@ruta.destino.nombre</p>
+
+                    <div class="bg-light p-2 rounded mb-3 small">
+                        <span class="text-muted d-block">Días de operación:</span>
+                        <strong class="text-dark">
+                            @(ruta.destino.codigoIATA == "GYE" ? "Martes, Jueves y Sábados" :
+                              ruta.destino.codigoIATA == "MEC" ? "Lunes, Miércoles y Viernes" :
+                              esGalapagos ? "Domingos (4 tramos con escala en GYE)" : ruta.DiasOperacionTexto)
+                        </strong>
+                    </div>
+
+                    <div class="mt-auto pt-3 border-top d-flex justify-content-between align-items-center">
+                        <div>
+                            <span class="small text-muted d-block">Tarifa referencial</span>
+                            <span class="h4 fw-bold text-danger mb-0">
+                                USD @(esGalapagos ? "1,100" : ruta.tarifaReferencial.ToString("N0"))
+                            </span>
+                        </div>
+                        <a asp-controller="Vuelos" asp-action="Resultados"
+                           asp-route-origen="UIO"
+                           asp-route-destino="@ruta.destino.codigoIATA"
+                           class="btn btn-avianca-primary-sm">
+                            Ver vuelos
+                        </a>
+                    </div>
+                </div>
+            </div>
+        }
+    </div>
+</section>
+
+<section id="servicios" class="mb-4 py-4 bg-light rounded-3 p-4">
+    <div class="text-center max-w-700 mx-auto mb-4">
+        <h2 class="h3 fw-bold mb-2">¿Por qué volar con Aerolínea VIP?</h2>
+        <p class="text-secondary small">Experiencia diseñada para ejecutivos y pasajeros que valoran el tiempo, la seguridad y la exclusividad.</p>
+    </div>
+
+    <div class="row g-4 text-center">
+        <div class="col-md-4">
+            <div class="p-3">
+                <h4 class="h5 fw-bold mb-2 text-danger">Check-in Web y Express</h4>
+                <p class="text-secondary small mb-0">
+                    Registro digital habilitado de 24h a 2h antes del vuelo con emisión inmediata de Pase de Abordar VIP y código QR.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3">
+                <h4 class="h5 fw-bold mb-2 text-danger">Flota Embraer Phenom 300E</h4>
+                <p class="text-secondary small mb-0">
+                    Tres aeronaves dedicadas (AV-01, AV-02, AV-03) con estricta garantía de 7 plazas individuales de ventanilla.
+                </p>
+            </div>
+        </div>
+        <div class="col-md-4">
+            <div class="p-3">
+                <h4 class="h5 fw-bold mb-2 text-danger">Asistencia Integral en Counter</h4>
+                <p class="text-secondary small mb-0">
+                    Misma plataforma monolítica para pasajeros y personal de mostrador con control de acceso basado en roles.
+                </p>
+            </div>
+        </div>
+    </div>
+</section>
+@**********************************************@

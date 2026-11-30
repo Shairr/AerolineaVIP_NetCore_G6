@@ -1,0 +1,28 @@
+@**********************************************@
+@* Detalle de Aeropuerto *@
+@**********************************************@
+@model AerolineaVIP.Models.Aeropuerto
+@{
+    ViewData["Title"] = "Aeropuerto " + Model.codigoIATA;
+}
+
+<div class="container my-4 d-flex justify-content-center">
+    <div class="card card-avianca shadow-1 p-4" style="max-width: 600px; width: 100%;">
+        <h1 class="h3 fw-bold mb-3">Aeropuerto @Model.codigoIATA</h1>
+        <dl class="row">
+            <dt class="col-sm-4 text-muted">Código IATA</dt>
+            <dd class="col-sm-8 fw-bold text-danger">@Model.codigoIATA</dd>
+            <dt class="col-sm-4 text-muted">Nombre</dt>
+            <dd class="col-sm-8">@Model.nombre</dd>
+            <dt class="col-sm-4 text-muted">Localidad</dt>
+            <dd class="col-sm-8">@Model.localidad</dd>
+            <dt class="col-sm-4 text-muted">Estado</dt>
+            <dd class="col-sm-8"><span class="badge @(Model.activo ? "bg-success" : "bg-secondary")">@Model.EstadoTexto</span></dd>
+        </dl>
+        <div class="d-flex justify-content-between mt-3">
+            <a asp-action="Index" class="btn btn-avianca-secondary">Volver</a>
+            <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-avianca-primary">Editar</a>
+        </div>
+    </div>
+</div>
+@**********************************************@

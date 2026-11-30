@@ -1,0 +1,129 @@
+@**********************************************@
+@* Pantalla 21: Consultas y Reportes Administrativos (RF-045 / RF-046) *@
+@**********************************************@
+@model IEnumerable<AerolineaVIP.Models.Vuelo>
+
+@{
+    ViewData["Title"] = "Consultas y Reportes Administrativos";
+    string tipoReporte = ViewBag.TipoReporte as string ?? "ocupacion";
+    var compras = ViewBag.ComprasReporte as List<AerolineaVIP.Models.Compra> ?? new List<AerolineaVIP.Models.Compra>();
+    var reservas = ViewBag.ReservasReporte as List<AerolineaVIP.Models.Reserva> ?? new List<AerolineaVIP.Models.Reserva>();
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge-role badge-role-administrador mb-1">Pantalla 21 · Supervisión</span>
+            <h1 class="h2 fw-bold mb-0">Consultas y Reportes Administrativos</h1>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-action="ExportarOcupacionCsv" class="btn btn-avianca-primary-sm">Exportar Ocupación CSV</a>
+            <button type="button" onclick="window.print()" class="btn btn-avianca-outline-sm">Imprimir</button>
+        </div>
+    </div>
+
+    <form asp-action="Reportes" method="get" class="card card-avianca shadow-1 p-3 mb-4">
+        <div class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Tipo de reporte</label>
+                <select name="tipoReporte" class="form-select">
+                    @if (tipoReporte == "ocupacion") { <option value="ocupacion" selected>Ocupación por vuelo (RF-045)</option> } else { <option value="ocupacion">Ocupación por vuelo (RF-045)</option> }
+                    @if (tipoReporte == "comercial") { <option value="comercial" selected>Actividad comercial / Pagos (RF-046)</option> } else { <option value="comercial">Actividad comercial / Pagos (RF-046)</option> }
+                    @if (tipoReporte == "reservas") { <option value="reservas" selected>Reservas por estado</option> } else { <option value="reservas">Reservas por estado</option> }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Desde</label>
+                <input type="date" name="fechaDesde" value="@ViewBag.FechaDesde" class="form-control" />
+            </div>
+            <div class="col-md-3">
+                <label class="form-label fw-semibold small">Hasta</label>
+                <input type="date" name="fechaHasta" value="@ViewBag.FechaHasta" class="form-control" />
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-avianca-primary-sm flex-grow-1">Consultar</button>
+                <a asp-action="Reportes" class="btn btn-avianca-outline-sm">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    @if (tipoReporte == "comercial")
+    {
+        <div class="card card-avianca shadow-1 p-4">
+            <h4 class="fw-bold mb-3">Resumen de Actividad Comercial (@compras.Count compras &mdash; Total pagado: $@compras.Where(c => c.estado == "PAGADA").Sum(c => c.importe).ToString("N2") USD)</h4>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr><th>#</th><th>Fecha</th><th>Importe</th><th>Estado</th><th>Intentos de Pago</th><th>Comprobantes</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in compras)
+                        {
+                            <tr>
+                                <td class="fw-bold">#@c.idSql</td>
+                                <td>@c.FechaCompraTexto</td>
+                                <td class="fw-bold text-success">@c.ImporteTexto @c.moneda</td>
+                                <td><span class="badge @(c.estado == "PAGADA" ? "bg-success" : "bg-warning text-dark")">@c.estado</span></td>
+                                <td>@c.pagos.Count intento(s)</td>
+                                <td class="small">@string.Join(", ", c.comprobantes.Select(x => x.numero))</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else if (tipoReporte == "reservas")
+    {
+        <div class="card card-avianca shadow-1 p-4">
+            <h4 class="fw-bold mb-3">Consolidado de Reservas (@reservas.Count registros)</h4>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr><th>Código</th><th>Fecha Creación</th><th>Expiración</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in reservas)
+                        {
+                            <tr>
+                                <td class="fw-bold text-danger">@r.codigoReserva</td>
+                                <td>@r.FechaCreacionTexto</td>
+                                <td>@r.FechaExpiracionTexto</td>
+                                <td><span class="badge @r.ClaseEstado">@r.estado</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+    else
+    {
+        <div class="card card-avianca shadow-1 p-4">
+            <h4 class="fw-bold mb-3">Reporte de Ocupación por Vuelo (@Model.Count() vuelos)</h4>
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr><th>Código</th><th>Ruta</th><th>Fecha</th><th>Horario</th><th>Aeronave</th><th>Ocupación</th><th>%</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var v in Model)
+                        {
+                            <tr>
+                                <td class="fw-bold text-danger">@v.CodigoVuelo</td>
+                                <td>@v.RutaTexto</td>
+                                <td>@v.FechaTexto</td>
+                                <td>@v.HorarioTexto</td>
+                                <td>@(v.aeronave?.matricula ?? "Sin nave")</td>
+                                <td>@v.AsientosOcupados / @(v.Capacidad ?? 0)</td>
+                                <td class="fw-bold">@v.PorcentajeOcupacion%</td>
+                                <td><span class="badge bg-light text-dark border">@v.estado</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+@**********************************************@

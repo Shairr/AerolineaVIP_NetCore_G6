@@ -1,0 +1,58 @@
+@**********************************************@
+@* Pie de Página Institucional Compartido — Grupo 6 *@
+@**********************************************@
+<footer class="footer-avianca">
+    <div class="container">
+        <div class="row g-4">
+            <div class="col-6 col-md-3">
+                <h6 class="footer-heading">Reserva</h6>
+                <ul class="footer-links">
+                    <li><a asp-area="" asp-controller="Vuelos" asp-action="Buscar">Buscar vuelos</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="destinos">Destinos exclusivos</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="Index" asp-fragment="servicios">Flota Phenom 300E</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <h6 class="footer-heading">Tu Viaje</h6>
+                <ul class="footer-links">
+                    <li><a asp-area="" asp-controller="CheckIn" asp-action="Index">Check-in online</a></li>
+                    <li><a asp-area="" asp-controller="Reservas" asp-action="MisReservas">Mis reservas</a></li>
+                    <li><a asp-area="Identity" asp-page="/Account/Login">Acceso de cuenta</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <h6 class="footer-heading">Ayuda</h6>
+                <ul class="footer-links">
+                    <li><a asp-area="" asp-controller="Home" asp-action="Contact">Centro de atención</a></li>
+                    <li><a asp-area="Identity" asp-page="/Account/ForgotPassword">Recuperar acceso</a></li>
+                </ul>
+            </div>
+            <div class="col-6 col-md-3">
+                <h6 class="footer-heading">Compañía</h6>
+                <ul class="footer-links">
+                    <li><a asp-area="" asp-controller="Home" asp-action="About">Sobre Aerolínea VIP</a></li>
+                    <li><a asp-area="" asp-controller="Home" asp-action="VerRoles">Información de rol</a></li>
+                </ul>
+            </div>
+        </div>
+
+        <div class="footer-divider"></div>
+
+        <div class="row align-items-center gy-3">
+            <div class="col-md-7 text-center text-md-start">
+                <p class="footer-bottom-text">
+                    &copy; @DateTime.Now.Year <strong>Aerolínea VIP S.A.</strong> &mdash; ASP.NET Core 9.0 (SQL Server Identity + MongoDB).
+                </p>
+                <div class="mt-2">
+                    <span class="footer-academic-badge">
+                        ESPE &mdash; Desarrollo Web | Grupo Nro. 06 (Denilson Celi &amp; Farid Hinojoza)
+                    </span>
+                </div>
+            </div>
+            <div class="col-md-5 text-center text-md-end">
+                <span class="footer-bottom-text">Flota Embraer Phenom 300E &bull; 7 Asientos VIP</span>
+            </div>
+        </div>
+    </div>
+</footer>
+@**********************************************@

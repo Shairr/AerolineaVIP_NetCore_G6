@@ -1,0 +1,78 @@
+@**********************************************@
+@* Editar Ruta y Agregar Frecuencia *@
+@**********************************************@
+@model AerolineaVIP.Models.Ruta
+@{
+    ViewData["Title"] = "Editar Ruta";
+}
+
+<div class="container my-4 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 p-4" style="max-width: 680px; width: 100%;">
+        <h1 class="h3 fw-bold mb-3">Editar Ruta @Model.RutaTexto</h1>
+
+        <form asp-action="Edit" asp-route-id="@Model._id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <input type="hidden" asp-for="_id" />
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="origenAeropuertoId" class="form-label fw-semibold"></label>
+                    <select asp-for="origenAeropuertoId" class="form-select" asp-items="ViewBag.Origenes"></select>
+                    <span asp-validation-for="origenAeropuertoId" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="destinoAeropuertoId" class="form-label fw-semibold"></label>
+                    <select asp-for="destinoAeropuertoId" class="form-select" asp-items="ViewBag.Destinos"></select>
+                    <span asp-validation-for="destinoAeropuertoId" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-3 align-items-center">
+                <div class="col-md-6">
+                    <label asp-for="tarifaReferencial" class="form-label fw-semibold"></label>
+                    <input asp-for="tarifaReferencial" class="form-control" type="number" step="0.01" />
+                    <span asp-validation-for="tarifaReferencial" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6 pt-4">
+                    <div class="form-check form-switch">
+                        <input asp-for="activa" class="form-check-input" />
+                        <label asp-for="activa" class="form-check-label fw-semibold"></label>
+                    </div>
+                </div>
+            </div>
+
+            <div class="bg-light p-3 rounded-3 mb-4">
+                <h6 class="fw-bold mb-2">Agregar nueva frecuencia a esta ruta (opcional)</h6>
+                <div class="row g-2">
+                    <div class="col-md-4">
+                        <label class="form-label small">Día de semana</label>
+                        <select asp-for="nuevaFrecuenciaDia" class="form-select">
+                            <option value="">-- No agregar --</option>
+                            <option value="1">Lunes</option>
+                            <option value="2">Martes</option>
+                            <option value="3">Miércoles</option>
+                            <option value="4">Jueves</option>
+                            <option value="5">Viernes</option>
+                            <option value="6">Sábado</option>
+                            <option value="7">Domingo</option>
+                        </select>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Hora salida</label>
+                        <input asp-for="nuevaFrecuenciaSalida" type="time" class="form-control" />
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label small">Hora llegada</label>
+                        <input asp-for="nuevaFrecuenciaLlegada" type="time" class="form-control" />
+                    </div>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-avianca-secondary">Volver</a>
+                <button type="submit" class="btn btn-avianca-primary">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+@**********************************************@

@@ -1,0 +1,47 @@
+@**********************************************@
+@* Editar Aeropuerto *@
+@**********************************************@
+@model AerolineaVIP.Models.Aeropuerto
+@{
+    ViewData["Title"] = "Editar Aeropuerto";
+}
+
+<div class="container my-4 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 p-4" style="max-width: 580px; width: 100%;">
+        <h1 class="h3 fw-bold mb-3">Editar Aeropuerto @Model.codigoIATA</h1>
+
+        <form asp-action="Edit" asp-route-id="@Model._id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <input type="hidden" asp-for="_id" />
+
+            <div class="mb-3">
+                <label asp-for="codigoIATA" class="form-label fw-semibold"></label>
+                <input asp-for="codigoIATA" class="form-control text-uppercase" maxlength="3" />
+                <span asp-validation-for="codigoIATA" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="nombre" class="form-label fw-semibold"></label>
+                <input asp-for="nombre" class="form-control" />
+                <span asp-validation-for="nombre" class="text-danger small"></span>
+            </div>
+
+            <div class="mb-3">
+                <label asp-for="localidad" class="form-label fw-semibold"></label>
+                <input asp-for="localidad" class="form-control" />
+                <span asp-validation-for="localidad" class="text-danger small"></span>
+            </div>
+
+            <div class="form-check form-switch mb-4">
+                <input asp-for="activo" class="form-check-input" />
+                <label asp-for="activo" class="form-check-label fw-semibold"></label>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-avianca-secondary">Volver</a>
+                <button type="submit" class="btn btn-avianca-primary">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+@**********************************************@

@@ -1,0 +1,21 @@
+@**********************************************@
+@* Vista de Error Controlado sin Exponer Detalles Internos (RT-08) *@
+@**********************************************@
+@{
+    ViewData["Title"] = "Error del sistema";
+}
+
+<div class="container my-5 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 p-5 text-center" style="max-width: 560px; width: 100%;">
+        <h1 class="h2 fw-bold text-danger mb-3">Ha ocurrido un inconveniente</h1>
+        <p class="text-secondary mb-4">
+            No pudimos completar tu solicitud en este momento. El incidente fue registrado de forma segura. Intenta nuevamente o regresa al inicio.
+        </p>
+        @if (ViewData["RequestId"] != null)
+        {
+            <p class="small text-muted mb-4">Código de referencia: <code>@ViewData["RequestId"]</code></p>
+        }
+        <a asp-controller="Home" asp-action="Index" class="btn btn-avianca-primary">Volver al Inicio</a>
+    </div>
+</div>
+@**********************************************@

@@ -1,0 +1,49 @@
+@**********************************************@
+@* Detalle de Ruta y Frecuencias Embebidas *@
+@**********************************************@
+@model AerolineaVIP.Models.Ruta
+@{
+    ViewData["Title"] = "Ruta " + Model.RutaTexto;
+}
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold mb-0">Ruta @Model.RutaTexto</h1>
+        <a asp-action="Index" class="btn btn-avianca-outline-sm">Volver a la lista</a>
+    </div>
+
+    <div class="card card-avianca shadow-1 p-4 mb-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">Origen</dt>
+            <dd class="col-sm-9 fw-semibold">@Model.origen.localidad (@Model.origen.codigoIATA) &mdash; @Model.origen.nombre</dd>
+            <dt class="col-sm-3 text-muted">Destino</dt>
+            <dd class="col-sm-9 fw-semibold">@Model.destino.localidad (@Model.destino.codigoIATA) &mdash; @Model.destino.nombre</dd>
+            <dt class="col-sm-3 text-muted">Tarifa referencial</dt>
+            <dd class="col-sm-9 fw-bold text-danger">@Model.TarifaTexto USD</dd>
+            <dt class="col-sm-3 text-muted">Estado</dt>
+            <dd class="col-sm-9"><span class="badge @(Model.activa ? "bg-success" : "bg-secondary")">@(Model.activa ? "Activa" : "Inactiva")</span></dd>
+        </dl>
+    </div>
+
+    <div class="card card-avianca shadow-1 p-4">
+        <h4 class="fw-bold mb-3">Frecuencias Semanales Embebidas (@Model.frecuencias.Count)</h4>
+        <table class="table table-sm align-middle mb-0">
+            <thead class="table-light">
+                <tr><th>ID</th><th>Día</th><th>Salida</th><th>Llegada</th><th>Estado</th></tr>
+            </thead>
+            <tbody>
+                @foreach (var f in Model.frecuencias.OrderBy(x => x.diaSemana).ThenBy(x => x.horaSalida))
+                {
+                    <tr>
+                        <td>@f.idSql</td>
+                        <td class="fw-semibold">@AerolineaVIP.Models.Ruta.NombreDia(f.diaSemana)</td>
+                        <td>@f.horaSalida</td>
+                        <td>@f.horaLlegada</td>
+                        <td><span class="badge @(f.activa ? "bg-success" : "bg-secondary")">@(f.activa ? "Activa" : "Inactiva")</span></td>
+                    </tr>
+                }
+            </tbody>
+        </table>
+    </div>
+</div>
+@**********************************************@

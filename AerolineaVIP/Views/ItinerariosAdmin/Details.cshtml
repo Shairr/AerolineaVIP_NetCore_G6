@@ -1,0 +1,49 @@
+@**********************************************@
+@* Detalle de Itinerario con Secuencia Ordenada de Tramos (RF-052) *@
+@**********************************************@
+@model AerolineaVIP.Models.Itinerario
+@{
+    ViewData["Title"] = "Itinerario " + Model.referencia;
+}
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold mb-0">Itinerario @Model.referencia</h1>
+        <a asp-action="Index" class="btn btn-avianca-outline-sm">Volver a la lista</a>
+    </div>
+
+    <div class="card card-avianca shadow-1 p-4 mb-4">
+        <dl class="row mb-0">
+            <dt class="col-sm-3 text-muted">Nombre</dt>
+            <dd class="col-sm-9 fw-bold">@Model.nombre</dd>
+            <dt class="col-sm-3 text-muted">Estado</dt>
+            <dd class="col-sm-9"><span class="badge @Model.ClaseEstado">@Model.estado</span></dd>
+        </dl>
+    </div>
+
+    <div class="card card-avianca shadow-1 p-4">
+        <h4 class="fw-bold mb-3">Tramos en Orden Operativo (@Model.VuelosDetallados.Count)</h4>
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-light">
+                    <tr><th>Orden</th><th>Vuelo</th><th>Ruta</th><th>Fecha</th><th>Horario</th><th>Aeronave</th></tr>
+                </thead>
+                <tbody>
+                    @for (int i = 0; i < Model.VuelosDetallados.Count; i++)
+                    {
+                        var v = Model.VuelosDetallados[i];
+                        <tr>
+                            <td><span class="badge bg-danger rounded-pill">Tramo @(i + 1)</span></td>
+                            <td class="fw-bold">@v.CodigoVuelo</td>
+                            <td class="fw-semibold">@v.RutaTexto</td>
+                            <td>@v.DiaTexto @v.FechaTexto</td>
+                            <td>@v.HorarioTexto</td>
+                            <td>@v.AeronaveTexto</td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@**********************************************@

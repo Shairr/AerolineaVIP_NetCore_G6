@@ -1,0 +1,30 @@
+@**********************************************@
+@* Stepper del Embudo de Reserva de 4 Pasos *@
+@**********************************************@
+@{
+    int pasoActual = ViewData["PasoActual"] as int? ?? 1;
+    var pasos = new[]
+    {
+        new { Num = 1, Titulo = "1. Asientos" },
+        new { Num = 2, Titulo = "2. Pasajeros" },
+        new { Num = 3, Titulo = "3. Confirmar" },
+        new { Num = 4, Titulo = "4. Pago Simulado" }
+    };
+}
+
+<div class="stepper-avianca">
+    @for (int i = 0; i < pasos.Length; i++)
+    {
+        var p = pasos[i];
+        string clase = p.Num < pasoActual ? "completado" : p.Num == pasoActual ? "activo" : "";
+        <div class="stepper-paso-item @clase">
+            <div class="stepper-circulo">@(p.Num < pasoActual ? "✓" : p.Num.ToString())</div>
+            <div class="stepper-texto">@p.Titulo</div>
+        </div>
+        @if (i < pasos.Length - 1)
+        {
+            <div class="stepper-linea-conector @(p.Num < pasoActual ? "completada" : "")"></div>
+        }
+    }
+</div>
+@**********************************************@

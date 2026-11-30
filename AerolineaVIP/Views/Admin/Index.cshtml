@@ -1,0 +1,142 @@
+@**********************************************@
+@* Pantalla 17: Dashboard Operacional (MOD-12 — Indicadores Reales MongoDB + Accesos) *@
+@**********************************************@
+@model IEnumerable<AerolineaVIP.Models.Vuelo>
+
+@{
+    ViewData["Title"] = "Dashboard Administrativo";
+    var aeronaves = ViewBag.Aeronaves as List<AerolineaVIP.Models.Aeronave> ?? new List<AerolineaVIP.Models.Aeronave>();
+    var comprasRecientes = ViewBag.ComprasRecientes as List<AerolineaVIP.Models.Compra> ?? new List<AerolineaVIP.Models.Compra>();
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge-role badge-role-administrador mb-1">Pantalla 17 · MOD-12 Dashboard</span>
+            <h1 class="h2 fw-bold mb-1">Panel de Indicadores y Administración</h1>
+            <p class="text-secondary small mb-0">Indicadores operacionales en tiempo real desde MongoDB (<code>AerolineaVIP_MongoBD</code>) y SQL Server Identity.</p>
+        </div>
+        <a asp-action="Reportes" class="btn btn-avianca-primary">Ver Reportes Detallados (P21)</a>
+    </div>
+
+    <!-- KPIs Reales MOD-12 -->
+    <div class="row g-3 mb-4">
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card-avianca p-3 h-100">
+                <div class="kpi-label mb-1">Ocupación de Flota</div>
+                <div class="kpi-value text-danger">@ViewBag.TasaOcupacion%</div>
+                <div class="small text-secondary mt-1">@ViewBag.AsientosOcupadosTotal de @ViewBag.CapacidadTotal asientos</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card-avianca p-3 h-100">
+                <div class="kpi-label mb-1">Reservas Activas</div>
+                <div class="kpi-value">@ViewBag.ReservasActivas</div>
+                <div class="small text-secondary mt-1">@ViewBag.ReservasConfirmadas confirmadas · @ViewBag.ReservasPendientes pendientes</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card-avianca p-3 h-100">
+                <div class="kpi-label mb-1">Ingresos Simulados</div>
+                <div class="kpi-value text-success">$@(((decimal)(ViewBag.IngresosSimulados ?? 0m)).ToString("N0"))</div>
+                <div class="small text-secondary mt-1">@ViewBag.ComprasPagadas compras pagadas (USD)</div>
+            </div>
+        </div>
+        <div class="col-6 col-lg-3">
+            <div class="kpi-card-avianca p-3 h-100">
+                <div class="kpi-label mb-1">Vuelos / Usuarios</div>
+                <div class="kpi-value">@ViewBag.TotalVuelos / @ViewBag.TotalUsuarios</div>
+                <div class="small text-secondary mt-1">@ViewBag.VuelosActivos vuelos activos · @ViewBag.TotalRoles roles</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Accesos Funcionales a los Módulos Principales -->
+    <h2 class="h4 fw-bold mb-3">Accesos a Módulos Administrativos</h2>
+    <div class="row g-3 mb-4">
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-avianca card-avianca-interactive p-3 h-100">
+                <h5 class="fw-bold mb-1">Vuelos e Itinerarios</h5>
+                <p class="small text-secondary mb-3">Programación de vuelos, frecuencias y validaciones operativas (Pantalla 18).</p>
+                <div class="mt-auto d-flex gap-2">
+                    <a asp-controller="VuelosAdmin" asp-action="Index" class="btn btn-avianca-primary-sm">Vuelos</a>
+                    <a asp-controller="ItinerariosAdmin" asp-action="Index" class="btn btn-avianca-outline-sm">Itinerarios</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-avianca card-avianca-interactive p-3 h-100">
+                <h5 class="fw-bold mb-1">Flota y Rutas</h5>
+                <p class="small text-secondary mb-3">Aeronaves Embraer Phenom 300E (AV-01 a AV-03), rutas y aeropuertos (Pantalla 19).</p>
+                <div class="mt-auto d-flex gap-2 flex-wrap">
+                    <a asp-controller="AeronavesAdmin" asp-action="Index" class="btn btn-avianca-primary-sm">Aeronaves</a>
+                    <a asp-controller="RutasAdmin" asp-action="Index" class="btn btn-avianca-outline-sm">Rutas</a>
+                    <a asp-controller="AeropuertosAdmin" asp-action="Index" class="btn btn-avianca-outline-sm">Aeropuertos</a>
+                </div>
+            </div>
+        </div>
+        <div class="col-md-6 col-lg-4">
+            <div class="card card-avianca card-avianca-interactive p-3 h-100">
+                <h5 class="fw-bold mb-1">Pasajeros, Reservas y Seguridad</h5>
+                <p class="small text-secondary mb-3">Padrón de pasajeros (Pantalla 20), usuarios y gestión dinámica de roles (MOD-11).</p>
+                <div class="mt-auto d-flex gap-2 flex-wrap">
+                    <a asp-controller="PasajerosAdmin" asp-action="Index" class="btn btn-avianca-primary-sm">Pasajeros</a>
+                    <a asp-controller="Usuarios" asp-action="Index" class="btn btn-avianca-outline-sm">Usuarios</a>
+                    @if (User.IsInRole("Superusuario"))
+                    {
+                        <a asp-controller="Roles" asp-action="Index" class="btn btn-avianca-outline-sm">Roles</a>
+                    }
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Estado de la Flota + Compras Recientes -->
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card card-avianca shadow-1 p-4 h-100">
+                <h4 class="h5 fw-bold mb-3 border-bottom pb-2">Estado de la Flota (Embraer Phenom 300E)</h4>
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>Matrícula</th><th>Modelo</th><th>Capacidad</th><th>Vuelos</th><th>Estado</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var a in aeronaves)
+                        {
+                            <tr>
+                                <td class="fw-bold text-danger">@a.matricula</td>
+                                <td class="small">@a.ModeloCompleto</td>
+                                <td>@a.Capacidad</td>
+                                <td>@a.TotalVuelosAsignados</td>
+                                <td><span class="badge @a.ClaseEstado">@a.EstadoLegible</span></td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-6">
+            <div class="card card-avianca shadow-1 p-4 h-100">
+                <h4 class="h5 fw-bold mb-3 border-bottom pb-2">Compras Recientes (MongoDB)</h4>
+                <table class="table table-sm align-middle mb-0">
+                    <thead class="table-light">
+                        <tr><th>#</th><th>Fecha</th><th>Importe</th><th>Estado</th><th>Comprobante</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var c in comprasRecientes)
+                        {
+                            <tr>
+                                <td class="fw-bold">#@c.idSql</td>
+                                <td class="small">@c.FechaCompraTexto</td>
+                                <td class="fw-bold text-success">@c.ImporteTexto</td>
+                                <td><span class="badge @(c.estado == "PAGADA" ? "bg-success" : "bg-warning text-dark")">@c.estado</span></td>
+                                <td class="small">@(c.FacturaAcademica?.numero ?? "—")</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@**********************************************@

@@ -1,0 +1,72 @@
+@**********************************************@
+@* Detalle de Aeronave y Mapa de Asientos (Pantalla 19) *@
+@**********************************************@
+@model AerolineaVIP.Models.Aeronave
+@{
+    ViewData["Title"] = "Aeronave " + Model.matricula;
+    var vuelosAsignados = ViewBag.VuelosAsignados as List<AerolineaVIP.Models.Vuelo> ?? new List<AerolineaVIP.Models.Vuelo>();
+}
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold mb-0">Aeronave @Model.matricula &mdash; @Model.ModeloCompleto</h1>
+        <a asp-action="Index" class="btn btn-avianca-outline-sm">Volver a la flota</a>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-5">
+            <div class="card card-avianca shadow-1 p-4 h-100">
+                <h4 class="fw-bold mb-3 border-bottom pb-2">Configuración de Cabina (7 plazas)</h4>
+                <p class="mb-3">Estado operativo: <span class="badge @Model.ClaseEstado">@Model.EstadoLegible</span></p>
+                <table class="table table-sm mb-0">
+                    <thead class="table-light">
+                        <tr><th>#</th><th>Código</th><th>Fila</th><th>Ubicación</th></tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var s in Model.asientos.OrderBy(a => a.numeroAsiento))
+                        {
+                            <tr>
+                                <td>@s.numeroAsiento</td>
+                                <td class="fw-bold text-danger">@s.codigo</td>
+                                <td>Fila @s.fila (@s.lado)</td>
+                                <td class="small text-secondary">@s.ubicacion</td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+        <div class="col-lg-7">
+            <div class="card card-avianca shadow-1 p-4 h-100">
+                <h4 class="fw-bold mb-3 border-bottom pb-2">Últimos vuelos asignados</h4>
+                @if (vuelosAsignados.Any())
+                {
+                    <div class="table-responsive">
+                        <table class="table table-sm align-middle mb-0">
+                            <thead class="table-light">
+                                <tr><th>Código</th><th>Ruta</th><th>Fecha</th><th>Horario</th><th>Estado</th></tr>
+                            </thead>
+                            <tbody>
+                                @foreach (var v in vuelosAsignados)
+                                {
+                                    <tr>
+                                        <td class="fw-bold">@v.CodigoVuelo</td>
+                                        <td>@v.RutaTexto</td>
+                                        <td>@v.FechaTexto</td>
+                                        <td>@v.HorarioTexto</td>
+                                        <td><span class="badge bg-light text-dark border">@v.estado</span></td>
+                                    </tr>
+                                }
+                            </tbody>
+                        </table>
+                    </div>
+                }
+                else
+                {
+                    <p class="text-muted mb-0">Esta aeronave aún no tiene vuelos asignados.</p>
+                }
+            </div>
+        </div>
+    </div>
+</div>
+@**********************************************@

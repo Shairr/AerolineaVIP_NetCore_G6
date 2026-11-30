@@ -1,0 +1,33 @@
+@**********************************************@
+@* Eliminar Itinerario *@
+@**********************************************@
+@model AerolineaVIP.Models.Itinerario
+@{
+    ViewData["Title"] = "Eliminar Itinerario";
+}
+
+<div class="container my-4 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 p-4" style="max-width: 560px; width: 100%;">
+        <h1 class="h3 fw-bold text-danger mb-2">Eliminar Itinerario @Model.referencia</h1>
+        <p class="text-secondary mb-3">¿Confirma que desea eliminar este itinerario?</p>
+
+        <dl class="row bg-light p-3 rounded-3 mb-3">
+            <dt class="col-sm-4">Referencia</dt>
+            <dd class="col-sm-8 fw-bold">@Model.referencia</dd>
+            <dt class="col-sm-4">Nombre</dt>
+            <dd class="col-sm-8">@Model.nombre</dd>
+            <dt class="col-sm-4">Tramos</dt>
+            <dd class="col-sm-8">@Model.CantidadTramos</dd>
+        </dl>
+
+        <form asp-action="Delete" asp-route-id="@Model._id" method="post">
+            <div asp-validation-summary="All" class="text-danger mb-3"></div>
+            <input type="hidden" asp-for="_id" />
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-avianca-secondary">Cancelar</a>
+                <button type="submit" class="btn btn-danger rounded-pill px-4 fw-bold">Eliminar</button>
+            </div>
+        </form>
+    </div>
+</div>
+@**********************************************@

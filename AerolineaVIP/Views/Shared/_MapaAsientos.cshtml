@@ -1,0 +1,121 @@
+@**********************************************@
+@* Mapa Interactivo de Cabina Embraer Phenom 300E (7 Asientos — sin ViewModel) *@
+@**********************************************@
+@model AerolineaVIP.Models.Vuelo
+
+@{
+    bool soloLectura = ViewData["SoloLectura"] as bool? ?? false;
+    var asiento1D = Model.Asientos.FirstOrDefault(a => a.Codigo == "1D");
+    var asiento2I = Model.Asientos.FirstOrDefault(a => a.Codigo == "2I");
+    var asiento2D = Model.Asientos.FirstOrDefault(a => a.Codigo == "2D");
+    var asiento3I = Model.Asientos.FirstOrDefault(a => a.Codigo == "3I");
+    var asiento3D = Model.Asientos.FirstOrDefault(a => a.Codigo == "3D");
+    var asiento4I = Model.Asientos.FirstOrDefault(a => a.Codigo == "4I");
+    var asiento4D = Model.Asientos.FirstOrDefault(a => a.Codigo == "4D");
+
+    void RenderBotonAsiento(AerolineaVIP.Models.AsientoVuelo? asiento)
+    {
+        if (asiento == null) return;
+
+        string estadoClase = "asiento-disponible";
+        string subtexto = "Libre";
+        bool deshabilitado = soloLectura || asiento.Ocupado;
+
+        if (asiento.EstadoVisual == "OCUPADO")
+        {
+            estadoClase = "asiento-ocupado";
+            subtexto = "Ocupado";
+            deshabilitado = true;
+        }
+        else if (asiento.EstadoVisual == "RESERVADO")
+        {
+            estadoClase = "asiento-reservado";
+            subtexto = "Reservado";
+            deshabilitado = true;
+        }
+        else if (asiento.EsSeleccionado)
+        {
+            estadoClase = "asiento-disponible asiento-seleccionado";
+            subtexto = "Elegido";
+        }
+
+        <button type="button"
+                class="asiento-boton @estadoClase"
+                data-codigo="@asiento.Codigo"
+                data-numero="@asiento.NumeroAsiento"
+                data-estado="@asiento.EstadoVisual"
+                title="@asiento.Ubicacion - Estado: @asiento.EstadoTexto"
+                aria-label="Asiento @asiento.Codigo, @subtexto"
+                @(deshabilitado ? "disabled" : null)>
+            <span class="asiento-codigo">@asiento.Codigo</span>
+            <span class="asiento-subtexto">@subtexto</span>
+        </button>
+    }
+}
+
+<div class="mapa-cabina-wrapper text-center my-3">
+    <div class="fuselaje-aeronave" id="fuselajeCabina">
+        <div class="cabina-mando-proa">
+            <span class="cabina-mando-icono">Cabina de Mando</span>
+            <div class="small text-muted mt-1" style="font-size: 11px;">
+                Matrícula: <strong>@(Model.aeronave?.matricula ?? "Por asignar")</strong> &bull; @(Model.aeronave != null ? $"{Model.aeronave.fabricante} {Model.aeronave.modelo}" : "Embraer Phenom 300E")
+            </div>
+        </div>
+
+        <div class="fila-cabina">
+            <span class="fila-etiqueta">Fila 1</span>
+            <div class="espacio-puerta" title="Puerta principal de embarque y galera">Puerta / Galley</div>
+            <div class="pasillo-central"></div>
+            @{ RenderBotonAsiento(asiento1D); }
+        </div>
+
+        <div class="fila-cabina">
+            <span class="fila-etiqueta">Fila 2</span>
+            @{ RenderBotonAsiento(asiento2I); }
+            <div class="pasillo-central"></div>
+            @{ RenderBotonAsiento(asiento2D); }
+        </div>
+
+        <div class="fila-cabina">
+            <span class="fila-etiqueta">Fila 3</span>
+            @{ RenderBotonAsiento(asiento3I); }
+            <div class="pasillo-central"></div>
+            @{ RenderBotonAsiento(asiento3D); }
+        </div>
+
+        <div class="fila-cabina">
+            <span class="fila-etiqueta">Fila 4</span>
+            @{ RenderBotonAsiento(asiento4I); }
+            <div class="pasillo-central"></div>
+            @{ RenderBotonAsiento(asiento4D); }
+        </div>
+
+        <div class="seccion-popa">
+            <div class="modulo-popa">Baño VIP</div>
+            <div class="modulo-popa">Equipaje VIP</div>
+        </div>
+    </div>
+
+    <div class="d-flex flex-wrap justify-content-center gap-3 mt-4 pt-2 border-top">
+        <div class="d-flex align-items-center gap-1">
+            <span class="badge rounded-pill" style="background-color: var(--color-success-600); width: 14px; height: 14px; padding: 0;">&nbsp;</span>
+            <span class="small fw-semibold text-dark">Disponible (Verde)</span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <span class="badge rounded-pill" style="background-color: #6F42C1; width: 14px; height: 14px; padding: 0;">&nbsp;</span>
+            <span class="small fw-semibold text-dark">Reservado (Morado)</span>
+        </div>
+        <div class="d-flex align-items-center gap-1">
+            <span class="badge rounded-pill" style="background-color: var(--color-error-600); width: 14px; height: 14px; padding: 0;">&nbsp;</span>
+            <span class="small fw-semibold text-dark">Ocupado (Rojo)</span>
+        </div>
+        @if (!soloLectura)
+        {
+            <div class="d-flex align-items-center gap-1">
+                <span class="badge rounded-pill" style="background-color: var(--color-brand-600); width: 14px; height: 14px; padding: 0;">&nbsp;</span>
+                <span class="small fw-semibold text-dark">Tu Selección</span>
+            </div>
+        }
+    </div>
+</div>
+@**********************************************@

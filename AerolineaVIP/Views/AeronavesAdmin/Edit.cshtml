@@ -1,0 +1,56 @@
+@**********************************************@
+@* Editar Aeronave (Pantalla 19) *@
+@**********************************************@
+@model AerolineaVIP.Models.Aeronave
+@{
+    ViewData["Title"] = "Editar Aeronave";
+}
+
+<div class="container my-4 d-flex justify-content-center">
+    <div class="card card-avianca shadow-2 p-4" style="max-width: 600px; width: 100%;">
+        <h1 class="h3 fw-bold mb-3">Editar Aeronave @Model.matricula</h1>
+
+        <form asp-action="Edit" asp-route-id="@Model._id" method="post">
+            <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
+            <input type="hidden" asp-for="_id" />
+
+            <div class="mb-3">
+                <label asp-for="matricula" class="form-label fw-semibold"></label>
+                <input asp-for="matricula" class="form-control" />
+                <span asp-validation-for="matricula" class="text-danger small"></span>
+            </div>
+
+            <div class="row g-3 mb-3">
+                <div class="col-md-6">
+                    <label asp-for="fabricanteForm" class="form-label fw-semibold"></label>
+                    <input asp-for="fabricanteForm" class="form-control" />
+                    <span asp-validation-for="fabricanteForm" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="modeloNombreForm" class="form-label fw-semibold"></label>
+                    <input asp-for="modeloNombreForm" class="form-control" />
+                    <span asp-validation-for="modeloNombreForm" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="row g-3 mb-4">
+                <div class="col-md-6">
+                    <label asp-for="capacidadAsientosForm" class="form-label fw-semibold"></label>
+                    <input asp-for="capacidadAsientosForm" class="form-control" readonly />
+                    <span asp-validation-for="capacidadAsientosForm" class="text-danger small"></span>
+                </div>
+                <div class="col-md-6">
+                    <label asp-for="estado" class="form-label fw-semibold"></label>
+                    <select asp-for="estado" class="form-select" asp-items="ViewBag.EstadosAeronave"></select>
+                    <span asp-validation-for="estado" class="text-danger small"></span>
+                </div>
+            </div>
+
+            <div class="d-flex justify-content-between">
+                <a asp-action="Index" class="btn btn-avianca-secondary">Volver</a>
+                <button type="submit" class="btn btn-avianca-primary">Guardar Cambios</button>
+            </div>
+        </form>
+    </div>
+</div>
+@**********************************************@

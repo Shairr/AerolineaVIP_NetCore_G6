@@ -1,0 +1,93 @@
+@**********************************************@
+@* Pantalla 5: Búsqueda de Vuelos y Calendario de Frecuencias *@
+@**********************************************@
+@model IEnumerable<AerolineaVIP.Models.Ruta>
+
+@{
+    ViewData["Title"] = "Buscar Vuelos";
+    var aeropuertos = ViewBag.Aeropuertos as List<AerolineaVIP.Models.Aeropuerto> ?? new List<AerolineaVIP.Models.Aeropuerto>();
+    string fechaSugerida = ViewBag.FechaSugerida as string ?? DateTime.Today.AddDays(1).ToString("yyyy-MM-dd");
+}
+
+<div class="container my-4">
+    <div class="mb-4">
+        <span class="badge-role badge-role-cliente mb-1">Pantalla 5 · Consulta de Itinerarios</span>
+        <h1 class="h2 fw-bold mb-1">Búsqueda de Vuelos</h1>
+        <p class="text-secondary mb-0">Selecciona origen, destino, fecha y cantidad de pasajeros (máximo 7 por aeronave Embraer Phenom 300E).</p>
+    </div>
+
+    <div class="card card-avianca shadow-2 p-4 mb-5">
+        <form asp-action="Resultados" method="get" class="row g-3 align-items-end">
+            <div class="col-md-3">
+                <label for="origen" class="form-label fw-semibold">Origen <span class="text-danger">*</span></label>
+                <select id="origen" name="origen" class="form-select" required>
+                    @foreach (var a in aeropuertos)
+                    {
+                        if (a.codigoIATA == "UIO")
+                        {
+                            <option value="@a.codigoIATA" selected>@a.EtiquetaCompleta</option>
+                        }
+                        else
+                        {
+                            <option value="@a.codigoIATA">@a.EtiquetaCompleta</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3">
+                <label for="destino" class="form-label fw-semibold">Destino <span class="text-danger">*</span></label>
+                <select id="destino" name="destino" class="form-select" required>
+                    @foreach (var a in aeropuertos)
+                    {
+                        if (a.codigoIATA == "GYE")
+                        {
+                            <option value="@a.codigoIATA" selected>@a.EtiquetaCompleta</option>
+                        }
+                        else
+                        {
+                            <option value="@a.codigoIATA">@a.EtiquetaCompleta</option>
+                        }
+                    }
+                </select>
+            </div>
+            <div class="col-md-2">
+                <label for="fechaSalida" class="form-label fw-semibold">Fecha de salida</label>
+                <input type="date" id="fechaSalida" name="fechaSalida" class="form-control" value="@fechaSugerida" />
+            </div>
+            <div class="col-md-2">
+                <label for="pasajeros" class="form-label fw-semibold">Pasajeros</label>
+                <select id="pasajeros" name="pasajeros" class="form-select">
+                    @for (int i = 1; i <= 7; i++)
+                    {
+                        <option value="@i">@i pasajero@(i > 1 ? "s" : "")</option>
+                    }
+                </select>
+            </div>
+            <div class="col-md-2 d-flex gap-2">
+                <button type="submit" class="btn btn-avianca-primary w-100">Buscar</button>
+            </div>
+        </form>
+    </div>
+
+    <h2 class="h4 fw-bold mb-3">Guía de Rutas y Días Autorizados (RT-02)</h2>
+    <div class="row g-3">
+        @foreach (var ruta in Model)
+        {
+            <div class="col-md-6 col-lg-4">
+                <div class="card card-avianca shadow-1 p-3 h-100">
+                    <div class="d-flex justify-content-between align-items-center mb-2">
+                        <span class="fw-bold text-danger">@ruta.RutaTexto</span>
+                        <span class="badge bg-light text-dark border">@ruta.TarifaTexto USD</span>
+                    </div>
+                    <div class="small text-dark fw-semibold mb-1">@ruta.origen.localidad &rarr; @ruta.destino.localidad</div>
+                    <div class="small text-secondary mb-1"><strong>Días:</strong> @ruta.DiasOperacionTexto</div>
+                    <div class="small text-secondary mb-3"><strong>Salidas:</strong> @ruta.HorariosResumenTexto</div>
+                    <a asp-action="Resultados" asp-route-origen="@ruta.origen.codigoIATA" asp-route-destino="@ruta.destino.codigoIATA" class="btn btn-avianca-outline-sm mt-auto">
+                        Consultar horarios
+                    </a>
+                </div>
+            </div>
+        }
+    </div>
+</div>
+@**********************************************@

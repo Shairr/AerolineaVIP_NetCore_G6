@@ -1,0 +1,154 @@
+@**********************************************@
+@* Pantalla 11: Proceso de Compra y Pago Simulado (Paso 4 — DP-06 / PCI-DSS) *@
+@**********************************************@
+@model AerolineaVIP.Models.Compra
+
+@{
+    ViewData["Title"] = "Proceso de Compra y Pago";
+    ViewData["PasoActual"] = 4;
+    var reserva = ViewBag.Reserva as AerolineaVIP.Models.Reserva;
+    var metodos = ViewBag.MetodosPago as List<AerolineaVIP.Models.Catalogo> ?? new List<AerolineaVIP.Models.Catalogo>();
+    var marcas = ViewBag.MarcasTarjeta as List<AerolineaVIP.Models.Catalogo> ?? new List<AerolineaVIP.Models.Catalogo>();
+}
+
+<div class="container my-4">
+    <partial name="_PasosReserva" />
+
+    <div class="row g-4">
+        <div class="col-lg-7">
+            <div class="card card-avianca shadow-2 p-4">
+                <span class="badge-role badge-role-cliente mb-2">Pantalla 11 · Paso 4 (Pago Simulado DP-06)</span>
+                <h1 class="h3 fw-bold mb-1">Pasarela de Pago Académica</h1>
+                <p class="text-secondary small mb-4">
+                    Los datos ingresados se validan en el servidor sin almacenar PAN, vencimiento ni CVV.
+                    Las tarjetas terminadas en <code>0000</code> simulan un pago <strong>RECHAZADO</strong>.
+                </p>
+
+                <form asp-action="Pagar" asp-route-reservaId="@Model.reservaId" method="post" id="formPagoSimulado">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
+
+                    <div class="row g-3 mb-3">
+                        <div class="col-md-6">
+                            <label asp-for="metodoPagoForm" class="form-label fw-semibold"></label>
+                            <select asp-for="metodoPagoForm" class="form-select">
+                                @foreach (var m in metodos)
+                                {
+                                    <option value="@m.codigo">@m.descripcion</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-6">
+                            <label asp-for="marcaTarjetaForm" class="form-label fw-semibold"></label>
+                            <select asp-for="marcaTarjetaForm" class="form-select">
+                                @foreach (var mk in marcas)
+                                {
+                                    <option value="@mk.codigo">@mk.descripcion</option>
+                                }
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="nombreTitularForm" class="form-label fw-semibold"></label>
+                        <input asp-for="nombreTitularForm" class="form-control" placeholder="Ej: CARLOS ROBERTO MENDOZA" />
+                        <span asp-validation-for="nombreTitularForm" class="text-danger small"></span>
+                    </div>
+
+                    <div class="mb-3">
+                        <label asp-for="numeroTarjetaForm" class="form-label fw-semibold"></label>
+                        <input asp-for="numeroTarjetaForm" class="form-control" placeholder="Ej: 4532 1111 2222 9010 (terminada en 0000 = rechazo)" />
+                        <span asp-validation-for="numeroTarjetaForm" class="text-danger small"></span>
+                    </div>
+
+                    <div class="row g-3 mb-4">
+                        <div class="col-md-4">
+                            <label asp-for="mesVencimientoForm" class="form-label fw-semibold"></label>
+                            <select asp-for="mesVencimientoForm" class="form-select">
+                                @for (int m = 1; m <= 12; m++)
+                                {
+                                    <option value="@m.ToString("D2")">@m.ToString("D2")</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="anioVencimientoForm" class="form-label fw-semibold"></label>
+                            <select asp-for="anioVencimientoForm" class="form-select">
+                                @for (int y = DateTime.Today.Year; y <= DateTime.Today.Year + 8; y++)
+                                {
+                                    <option value="@y">@y</option>
+                                }
+                            </select>
+                        </div>
+                        <div class="col-md-4">
+                            <label asp-for="cvvForm" class="form-label fw-semibold"></label>
+                            <input asp-for="cvvForm" class="form-control" maxlength="4" placeholder="123" />
+                            <span asp-validation-for="cvvForm" class="text-danger small"></span>
+                        </div>
+                    </div>
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="MisReservas" class="btn btn-avianca-secondary">Pagar luego</a>
+                        <button type="button" id="btnAbrirModalPago" class="btn btn-avianca-primary">Continuar con el pago</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-5">
+            @if (reserva != null)
+            {
+                <div class="card card-avianca shadow-1 p-4 resumen-vuelo-sticky">
+                    <h4 class="fw-bold border-bottom pb-2 mb-3">Resumen Comercial</h4>
+                    <div class="mb-2">Reserva: <strong class="text-danger">@reserva.codigoReserva</strong></div>
+                    <div class="mb-2">Estado actual: <span class="badge @reserva.ClaseEstado">@reserva.estado</span></div>
+                    <div class="small text-secondary mb-3">Retención hasta: @reserva.FechaExpiracionTexto UTC</div>
+
+                    @if (reserva.VueloPrincipal != null)
+                    {
+                        <div class="bg-light p-3 rounded-3 mb-3 small">
+                            <div class="fw-bold text-dark">@reserva.VueloPrincipal.RutaTexto (@reserva.VueloPrincipal.CodigoVuelo)</div>
+                            <div>@reserva.VueloPrincipal.DiaTexto, @reserva.VueloPrincipal.FechaTexto &bull; @reserva.VueloPrincipal.HorarioTexto</div>
+                            <div>Asientos: <strong>@string.Join(", ", reserva.Asignaciones.Select(a => a.CodigoAsiento))</strong></div>
+                        </div>
+                    }
+
+                    <dl class="row small mb-0">
+                        <dt class="col-6 text-muted">Subtotal (base)</dt>
+                        <dd class="col-6 text-end">$ @Model.SubtotalSinIva.ToString("N2")</dd>
+                        <dt class="col-6 text-muted">IVA 15% (demostrativo DP-05)</dt>
+                        <dd class="col-6 text-end">$ @Model.ValorIva15.ToString("N2")</dd>
+                        <dt class="col-6 fw-bold h5 mt-2">Total USD</dt>
+                        <dd class="col-6 text-end fw-bold h5 text-danger mt-2">@Model.ImporteTexto</dd>
+                    </dl>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+
+<partial name="_ModalConfirmarPago" />
+
+@section Scripts {
+    <script>
+        (function () {
+            const btnAbrir = document.getElementById("btnAbrirModalPago");
+            const btnConfirmar = document.getElementById("btnConfirmarPagoModal");
+            const form = document.getElementById("formPagoSimulado");
+            const modalEl = document.getElementById("modalConfirmarPago");
+            const modal = new bootstrap.Modal(modalEl);
+
+            btnAbrir.addEventListener("click", function () {
+                document.getElementById("modalResumenReserva").textContent = "@(reserva?.codigoReserva ?? "")";
+                document.getElementById("modalResumenMonto").textContent = "@Model.ImporteTexto USD";
+                modal.show();
+            });
+
+            btnConfirmar.addEventListener("click", function () {
+                btnConfirmar.disabled = true;
+                form.submit();
+            });
+        })();
+    </script>
+}
+@**********************************************@

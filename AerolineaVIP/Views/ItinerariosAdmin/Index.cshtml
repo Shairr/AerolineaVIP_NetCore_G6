@@ -1,0 +1,64 @@
+@**********************************************@
+@* Listado CRUD de Itinerarios y Tramos (MongoDB) *@
+@**********************************************@
+@model IEnumerable<AerolineaVIP.Models.Itinerario>
+@inject AerolineaVIP.Services.ServicioPermisos ServicioPermisos
+
+@{
+    ViewData["Title"] = "Itinerarios";
+    bool puedeCrear = await ServicioPermisos.TienePermisoAsync(User, "Itinerarios", "Crear");
+    bool puedeEditar = await ServicioPermisos.TienePermisoAsync(User, "Itinerarios", "Actualizar");
+    bool puedeEliminar = await ServicioPermisos.TienePermisoAsync(User, "Itinerarios", "Eliminar");
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge-role badge-role-administrador mb-1">Operación · MongoDB</span>
+            <h1 class="h2 fw-bold mb-0">Itinerarios y Tramos Conectados</h1>
+        </div>
+        @if (puedeCrear)
+        {
+            <a asp-action="Create" class="btn btn-avianca-primary">+ Nuevo Itinerario</a>
+        }
+    </div>
+
+    <div class="card card-avianca border-0 shadow-1">
+        <div class="table-responsive">
+            <table class="table align-middle mb-0">
+                <thead class="table-dark">
+                    <tr>
+                        <th class="ps-3">Referencia</th>
+                        <th>Nombre</th>
+                        <th class="text-center">Tramos</th>
+                        <th>Estado</th>
+                        <th class="text-center">Acciones</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    @foreach (var item in Model)
+                    {
+                        <tr>
+                            <td class="ps-3 fw-bold text-danger">@item.referencia</td>
+                            <td class="fw-semibold">@item.nombre</td>
+                            <td class="text-center"><span class="badge bg-light text-dark border rounded-pill px-3">@item.CantidadTramos</span></td>
+                            <td><span class="badge @item.ClaseEstado">@item.estado</span></td>
+                            <td class="text-center text-nowrap">
+                                <a asp-action="Details" asp-route-id="@item._id" class="btn btn-outline-secondary btn-sm rounded-pill px-2">Detalle</a>
+                                @if (puedeEditar)
+                                {
+                                    <a asp-action="Edit" asp-route-id="@item._id" class="btn btn-outline-primary btn-sm rounded-pill px-2">Editar</a>
+                                }
+                                @if (puedeEliminar)
+                                {
+                                    <a asp-action="Delete" asp-route-id="@item._id" class="btn btn-outline-danger btn-sm rounded-pill px-2">Eliminar</a>
+                                }
+                            </td>
+                        </tr>
+                    }
+                </tbody>
+            </table>
+        </div>
+    </div>
+</div>
+@**********************************************@

@@ -1,0 +1,119 @@
+@**********************************************@
+@* Pantalla 13: Consulta de Reservas (Cliente y Asistencia Counter) *@
+@**********************************************@
+@model IEnumerable<AerolineaVIP.Models.Reserva>
+
+@{
+    ViewData["Title"] = "Consulta de Reservas";
+    bool esPersonal = ViewBag.EsPersonalAutorizado as bool? ?? false;
+    string estadoFiltro = ViewBag.EstadoFiltro as string ?? "";
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <span class="badge-role @(esPersonal ? "badge-role-counter" : "badge-role-pasajero") mb-1">
+                Pantalla 13 · @(esPersonal ? "Asistencia Counter / Administración" : "Portal del Pasajero")
+            </span>
+            <h1 class="h2 fw-bold mb-0">@(esPersonal ? "Consulta Consolidada de Reservas" : "Mis Reservas")</h1>
+        </div>
+        <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-avianca-primary">+ Nueva Reserva</a>
+    </div>
+
+    <form asp-action="MisReservas" method="get" class="card card-avianca shadow-1 p-3 mb-4">
+        <div class="row g-2 align-items-end">
+            <div class="col-md-5">
+                <label class="form-label small fw-semibold">Código de reserva</label>
+                <input type="text" name="codigoBusqueda" value="@ViewBag.CodigoBusqueda" class="form-control text-uppercase" placeholder="Ej: RV00000001" />
+            </div>
+            <div class="col-md-4">
+                <label class="form-label small fw-semibold">Estado</label>
+                <select name="estadoFiltro" class="form-select">
+                    <option value="">Todos los estados</option>
+                    @foreach (var est in new[] { "CONFIRMADA", "PENDIENTE", "CANCELADA", "EXPIRADA" })
+                    {
+                        if (estadoFiltro == est) { <option value="@est" selected>@est</option> } else { <option value="@est">@est</option> }
+                    }
+                </select>
+            </div>
+            <div class="col-md-3 d-flex gap-2">
+                <button type="submit" class="btn btn-avianca-primary-sm flex-grow-1">Filtrar</button>
+                <a asp-action="MisReservas" class="btn btn-avianca-outline-sm">Reset</a>
+            </div>
+        </div>
+    </form>
+
+    @if (!Model.Any())
+    {
+        <div class="card card-avianca shadow-1 p-5 text-center">
+            <h3 class="h4 fw-bold mb-2">No se encontraron reservas</h3>
+            <p class="text-secondary mb-3">Aún no existen reservas que coincidan con tus filtros.</p>
+            <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-avianca-primary">Buscar vuelos disponibles</a>
+        </div>
+    }
+    else
+    {
+        <div class="card card-avianca border-0 shadow-1">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-dark">
+                        <tr>
+                            <th class="ps-3">Código</th>
+                            <th>Vuelo y Fecha</th>
+                            <th>Asientos</th>
+                            <th>Total</th>
+                            <th>Estado Reserva</th>
+                            <th>Compra</th>
+                            <th class="text-center">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var r in Model)
+                        {
+                            <tr>
+                                <td class="ps-3 fw-bold text-danger">@r.codigoReserva</td>
+                                <td>
+                                    @if (r.VueloPrincipal != null)
+                                    {
+                                        <div class="fw-semibold">@r.VueloPrincipal.RutaTexto (@r.VueloPrincipal.CodigoVuelo)</div>
+                                        <div class="small text-muted">@r.VueloPrincipal.FechaTexto · @r.VueloPrincipal.HorarioTexto</div>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Sin tramos activos</span>
+                                    }
+                                </td>
+                                <td class="fw-semibold">@string.Join(", ", r.Asignaciones.Select(a => a.CodigoAsiento))</td>
+                                <td class="fw-bold">@r.TotalTexto</td>
+                                <td><span class="badge @r.ClaseEstado">@r.estado</span></td>
+                                <td>
+                                    @if (r.CompraAsociada != null)
+                                    {
+                                        <span class="badge @(r.CompraAsociada.estado == "PAGADA" ? "bg-success" : "bg-warning text-dark")">@r.CompraAsociada.estado</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="text-muted small">Sin compra</span>
+                                    }
+                                </td>
+                                <td class="text-center text-nowrap">
+                                    <a asp-action="Gestionar" asp-route-reservaId="@r._id" class="btn btn-outline-secondary btn-sm rounded-pill px-2">Gestionar</a>
+                                    @if (r.estado == "PENDIENTE" && !r.EstaExpirada)
+                                    {
+                                        <a asp-action="Pagar" asp-route-reservaId="@r._id" class="btn btn-avianca-primary-sm">Pagar</a>
+                                    }
+                                    @if (r.CompraAsociada?.estado == "PAGADA")
+                                    {
+                                        <a asp-action="Comprobante" asp-route-reservaId="@r._id" class="btn btn-outline-success btn-sm rounded-pill px-2">Comprobante</a>
+                                        <a asp-controller="CheckIn" asp-action="Index" asp-route-codigoReserva="@r.codigoReserva" class="btn btn-outline-primary btn-sm rounded-pill px-2">Check-in</a>
+                                    }
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    }
+</div>
+@**********************************************@

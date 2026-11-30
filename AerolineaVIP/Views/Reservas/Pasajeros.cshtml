@@ -1,0 +1,110 @@
+@**********************************************@
+@* Pantalla 9: Registro de Datos del Pasajero (Paso 2 — sin ViewModel) *@
+@**********************************************@
+@model List<AerolineaVIP.Models.Pasajero>
+
+@{
+    ViewData["Title"] = "Datos de Pasajeros";
+    ViewData["PasoActual"] = 2;
+    var vuelo = ViewBag.Vuelo as AerolineaVIP.Models.Vuelo;
+    var asientos = ViewBag.Asientos as List<string> ?? new List<string>();
+    var tiposDoc = ViewBag.TiposDocumento as List<AerolineaVIP.Models.Catalogo> ?? new List<AerolineaVIP.Models.Catalogo>();
+}
+
+<div class="container my-4">
+    <partial name="_PasosReserva" />
+
+    <div class="row g-4">
+        <div class="col-lg-8">
+            <div class="card card-avianca shadow-1 p-4">
+                <span class="badge-role badge-role-cliente mb-2">Pantalla 9 · Paso 2</span>
+                <h1 class="h3 fw-bold mb-1">Registro de Datos del Pasajero</h1>
+                <p class="text-secondary small mb-4">Validación automática de cédula ecuatoriana (módulo 10), pasaporte y celular. No se permiten pasajeros duplicados en el mismo vuelo.</p>
+
+                <form asp-action="Pasajeros" method="post">
+                    @Html.AntiForgeryToken()
+                    <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
+
+                    @for (int i = 0; i < Model.Count; i++)
+                    {
+                        var asientoCod = i < asientos.Count ? asientos[i] : "";
+                        <div class="border rounded-3 p-3 mb-4 bg-light">
+                            <div class="d-flex justify-content-between align-items-center mb-3">
+                                <h5 class="fw-bold mb-0">Pasajero @(i + 1)</h5>
+                                <span class="badge bg-danger rounded-pill px-3">Asiento @asientoCod</span>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-5">
+                                    <label class="form-label small fw-semibold">Tipo de documento <span class="text-danger">*</span></label>
+                                    <select name="pasajeros[@i].tipoDocumentoCodigo" class="form-select" required>
+                                        @foreach (var t in tiposDoc)
+                                        {
+                                            if (Model[i].tipoDocumentoCodigo == t.codigo)
+                                            {
+                                                <option value="@t.codigo" selected>@t.descripcion</option>
+                                            }
+                                            else
+                                            {
+                                                <option value="@t.codigo">@t.descripcion</option>
+                                            }
+                                        }
+                                    </select>
+                                </div>
+                                <div class="col-md-7">
+                                    <label class="form-label small fw-semibold">Número de documento <span class="text-danger">*</span></label>
+                                    <input name="pasajeros[@i].numeroDocumento" value="@Model[i].numeroDocumento" class="form-control" required placeholder="Ej: 1710000001 o A1234567" />
+                                </div>
+                            </div>
+
+                            <div class="row g-3 mb-3">
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Nombres <span class="text-danger">*</span></label>
+                                    <input name="pasajeros[@i].nombres" value="@Model[i].nombres" class="form-control" required />
+                                </div>
+                                <div class="col-md-6">
+                                    <label class="form-label small fw-semibold">Apellidos <span class="text-danger">*</span></label>
+                                    <input name="pasajeros[@i].apellidos" value="@Model[i].apellidos" class="form-control" required />
+                                </div>
+                            </div>
+
+                            <div class="row g-3">
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Fecha de nacimiento</label>
+                                    <input type="date" name="pasajeros[@i].fechaNacimiento" value="@(Model[i].fechaNacimiento?.ToString("yyyy-MM-dd"))" class="form-control" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Correo electrónico</label>
+                                    <input type="email" name="pasajeros[@i].correo" value="@Model[i].correo" class="form-control" />
+                                </div>
+                                <div class="col-md-4">
+                                    <label class="form-label small fw-semibold">Teléfono celular</label>
+                                    <input name="pasajeros[@i].telefono" value="@Model[i].telefono" class="form-control" placeholder="09xxxxxxxx" />
+                                </div>
+                            </div>
+                        </div>
+                    }
+
+                    <div class="d-flex justify-content-between">
+                        <a asp-action="SeleccionarAsientos" asp-route-vueloId="@vuelo?._id" class="btn btn-avianca-secondary">Volver a asientos</a>
+                        <button type="submit" class="btn btn-avianca-primary">Guardar y continuar</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <div class="col-lg-4">
+            @if (vuelo != null)
+            {
+                <div class="card card-avianca shadow-1 p-4 resumen-vuelo-sticky">
+                    <h5 class="fw-bold border-bottom pb-2 mb-3">Tu Selección</h5>
+                    <div class="fw-bold text-danger">@vuelo.RutaTexto</div>
+                    <div class="small text-secondary mb-2">@vuelo.DiaTexto, @vuelo.FechaTexto &bull; @vuelo.HorarioTexto</div>
+                    <div class="small mb-2">Asientos: <strong>@string.Join(", ", asientos)</strong></div>
+                    <div class="h4 fw-bold text-dark mt-3 mb-0">Total: $ @((vuelo.Precio * asientos.Count).ToString("N2")) USD</div>
+                </div>
+            }
+        </div>
+    </div>
+</div>
+@**********************************************@

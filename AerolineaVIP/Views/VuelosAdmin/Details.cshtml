@@ -1,0 +1,64 @@
+@**********************************************@
+@* Detalle de Vuelo + Mapa de Cabina Phenom 300E (MongoDB) *@
+@**********************************************@
+@model AerolineaVIP.Models.Vuelo
+@inject AerolineaVIP.Services.ServicioPermisos ServicioPermisos
+
+@{
+    ViewData["Title"] = "Detalle del Vuelo " + Model.CodigoVuelo;
+    ViewData["SoloLectura"] = true;
+}
+
+<div class="container my-4">
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h1 class="h2 fw-bold mb-0">Vuelo @Model.CodigoVuelo &mdash; @Model.RutaTexto</h1>
+        <div class="d-flex gap-2">
+            @if (await ServicioPermisos.TienePermisoAsync(User, "Vuelos", "Actualizar"))
+            {
+                <a asp-action="Edit" asp-route-id="@Model._id" class="btn btn-avianca-primary-sm">Editar Vuelo</a>
+            }
+            <a asp-action="Index" class="btn btn-avianca-outline-sm">Volver a la lista</a>
+        </div>
+    </div>
+
+    <div class="row g-4">
+        <div class="col-lg-6">
+            <div class="card card-avianca shadow-1 p-4 h-100">
+                <h4 class="fw-bold mb-3 border-bottom pb-2">Información Operativa</h4>
+                <dl class="row mb-0">
+                    <dt class="col-sm-4 text-muted">Origen</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.OrigenTexto</dd>
+
+                    <dt class="col-sm-4 text-muted">Destino</dt>
+                    <dd class="col-sm-8 fw-semibold">@Model.DestinoTexto</dd>
+
+                    <dt class="col-sm-4 text-muted">Fecha</dt>
+                    <dd class="col-sm-8">@Model.DiaTexto, @Model.FechaTexto</dd>
+
+                    <dt class="col-sm-4 text-muted">Horario</dt>
+                    <dd class="col-sm-8">@Model.HorarioTexto (@Model.DuracionTexto)</dd>
+
+                    <dt class="col-sm-4 text-muted">Aeronave</dt>
+                    <dd class="col-sm-8">@Model.AeronaveTexto</dd>
+
+                    <dt class="col-sm-4 text-muted">Tarifa</dt>
+                    <dd class="col-sm-8 fw-bold text-danger">@Model.PrecioTexto</dd>
+
+                    <dt class="col-sm-4 text-muted">Estado</dt>
+                    <dd class="col-sm-8"><span class="badge bg-dark">@Model.estado</span></dd>
+
+                    <dt class="col-sm-4 text-muted">Disponibilidad</dt>
+                    <dd class="col-sm-8"><span class="badge @Model.ClaseDisponibilidad">@Model.DisponibilidadTexto</span></dd>
+                </dl>
+            </div>
+        </div>
+
+        <div class="col-lg-6">
+            <div class="card card-avianca shadow-1 p-4">
+                <h4 class="fw-bold mb-2 text-center">Estado Actual de Cabina (7 Asientos)</h4>
+                <partial name="_MapaAsientos" model="Model" />
+            </div>
+        </div>
+    </div>
+</div>
+@**********************************************@

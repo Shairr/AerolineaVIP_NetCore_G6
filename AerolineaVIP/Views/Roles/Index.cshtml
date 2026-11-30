@@ -1,0 +1,88 @@
+@**********************************************@
+@* Gestión de Roles (MOD-11 — sin ViewModel, según 02_guia_gestion_roles) *@
+@**********************************************@
+@model IEnumerable<Microsoft.AspNetCore.Identity.IdentityRole>
+
+@{
+    ViewData["Title"] = "Gestión de Roles";
+    var rolesProtegidos = new[] { "Superusuario", "Administrador", "Counter", "Pasajero" };
+    var usuariosPorRol = ViewBag.UsuariosPorRol as Dictionary<string, int> ?? new Dictionary<string, int>();
+}
+
+<div class="container my-4">
+    <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
+        <div>
+            <h1 class="h2 fw-bold mb-1">Gestión de Roles</h1>
+            <p class="text-secondary mb-0">Administra los roles disponibles en Aerolínea VIP (SQL Server Identity).</p>
+        </div>
+        <div class="d-flex gap-2">
+            <a asp-controller="Permisos" asp-action="Listar" class="btn btn-avianca-secondary">
+                Configurar Permisos
+            </a>
+            <a asp-action="Create" class="btn btn-avianca-primary">
+                + Crear Rol
+            </a>
+        </div>
+    </div>
+
+    <div class="card card-avianca border-0 shadow-1">
+        <div class="card-body p-0">
+            <div class="table-responsive">
+                <table class="table align-middle mb-0">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-4 py-3">Nombre del Rol</th>
+                            <th class="text-center py-3">Usuarios asignados</th>
+                            <th class="text-center py-3">Tipo</th>
+                            <th class="text-center py-3">Acciones</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        @foreach (var item in Model)
+                        {
+                            bool esProtegido = rolesProtegidos.Contains(item.Name, StringComparer.OrdinalIgnoreCase);
+                            int cantidadUsuarios = usuariosPorRol.TryGetValue(item.Id, out var c) ? c : 0;
+                            <tr>
+                                <td class="ps-4 fw-bold text-dark">@item.Name</td>
+                                <td class="text-center">
+                                    <span class="badge bg-light text-dark border rounded-pill px-3">@cantidadUsuarios</span>
+                                </td>
+                                <td class="text-center">
+                                    @if (esProtegido)
+                                    {
+                                        <span class="badge bg-secondary rounded-pill px-3 py-2">Rol del sistema</span>
+                                    }
+                                    else
+                                    {
+                                        <span class="badge bg-info text-dark rounded-pill px-3 py-2">Personalizado</span>
+                                    }
+                                </td>
+                                <td class="text-center">
+                                    <div class="d-inline-flex gap-2">
+                                        <a asp-controller="Permisos" asp-action="Index" asp-route-rolId="@item.Id" class="btn btn-outline-dark btn-sm rounded-pill px-3">
+                                            Permisos
+                                        </a>
+                                        @if (!esProtegido)
+                                        {
+                                            <a asp-action="Edit" asp-route-id="@item.Id" class="btn btn-outline-primary btn-sm rounded-pill px-3">
+                                                Editar
+                                            </a>
+                                            <form asp-action="Delete" asp-route-id="@item.Id" method="post" class="d-inline"
+                                                  onsubmit="return confirm('¿Seguro que desea eliminar el rol @item.Name?');">
+                                                @Html.AntiForgeryToken()
+                                                <button type="submit" class="btn btn-outline-danger btn-sm rounded-pill px-3">
+                                                    Eliminar
+                                                </button>
+                                            </form>
+                                        }
+                                    </div>
+                                </td>
+                            </tr>
+                        }
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+@**********************************************@
