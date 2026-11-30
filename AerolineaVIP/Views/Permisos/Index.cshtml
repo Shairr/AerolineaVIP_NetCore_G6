@@ -8,23 +8,22 @@
     var permisosActivos = ViewBag.PermisosActivos as List<string> ?? new List<string>();
     var modulos = new[]
     {
-        new { Clave = "Dashboard", Nombre = "Dashboard Operacional (MOD-12)" },
-        new { Clave = "Vuelos", Nombre = "Vuelos Programados (Pantalla 18)" },
-        new { Clave = "Aeronaves", Nombre = "Flota Phenom 300E (Pantalla 19)" },
-        new { Clave = "Pasajeros", Nombre = "Pasajeros Registrados (Pantalla 20)" },
+        new { Clave = "Dashboard", Nombre = "Dashboard Operacional" },
+        new { Clave = "Vuelos", Nombre = "Vuelos Programados" },
+        new { Clave = "Aeronaves", Nombre = "Flota Phenom 300E" },
+        new { Clave = "Pasajeros", Nombre = "Pasajeros Registrados" },
         new { Clave = "Rutas", Nombre = "Rutas y Frecuencias" },
         new { Clave = "Aeropuertos", Nombre = "Aeropuertos Autorizados" },
         new { Clave = "Itinerarios", Nombre = "Itinerarios y Tramos" },
         new { Clave = "Reservas", Nombre = "Reservas y Asistencia Counter" },
-        new { Clave = "Reportes", Nombre = "Consultas y Reportes (Pantalla 21)" }
+        new { Clave = "Reportes", Nombre = "Consultas y Reportes" }
     };
     var acciones = new[] { "Ver", "Crear", "Actualizar", "Eliminar" };
 }
 
 <div class="container my-4">
     <div class="mb-4">
-        <h1 class="h2 fw-bold mb-1">Configurar Permisos del Rol</h1>
-        <p class="text-secondary mb-0">Los cambios se guardan directamente como claims <code>Permission</code> en SQL Server (<code>AspNetRoleClaims</code>).</p>
+        <h1 class="h2 fw-bold mb-0">Configurar Permisos del Rol</h1>
     </div>
 
     <form asp-action="Guardar" method="post">

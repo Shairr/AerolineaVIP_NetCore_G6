@@ -31,7 +31,6 @@
                     </svg>
                 </span>
                 <span>AEROLÍNEA <span class="brand-text-accent">VIP</span></span>
-                <span class="brand-badge-tag">EXECUTIVE</span>
             </a>
 
             <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarPrincipal"
@@ -81,15 +80,15 @@
                                 <ul class="dropdown-menu dropdown-menu-avianca" aria-labelledby="adminDropdown">
                                     @if (puedeVerVuelos)
                                     {
-                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="VuelosAdmin" asp-action="Index">Vuelos Programados (P18)</a></li>
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="VuelosAdmin" asp-action="Index">Vuelos Programados</a></li>
                                     }
                                     @if (puedeVerAeronaves)
                                     {
-                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="AeronavesAdmin" asp-action="Index">Flota Phenom 300E (P19)</a></li>
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="AeronavesAdmin" asp-action="Index">Flota Phenom 300E</a></li>
                                     }
                                     @if (puedeVerPasajeros)
                                     {
-                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="PasajerosAdmin" asp-action="Index">Pasajeros (P20)</a></li>
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="PasajerosAdmin" asp-action="Index">Pasajeros</a></li>
                                     }
                                     @if (puedeVerRutas)
                                     {
@@ -106,7 +105,7 @@
                                     @if (puedeVerReportes)
                                     {
                                         <li><hr class="dropdown-divider-avianca" /></li>
-                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="Admin" asp-action="Reportes">Reportes (P21)</a></li>
+                                        <li><a class="dropdown-item-avianca" asp-area="" asp-controller="Admin" asp-action="Reportes">Reportes</a></li>
                                     }
                                 </ul>
                             </li>

@@ -12,9 +12,7 @@
         <div class="col-lg-6">
             <div class="card card-avianca shadow-2 p-4">
                 <div class="text-center mb-4">
-                    <span class="badge-role badge-role-pasajero mb-2">Nueva Cuenta VIP</span>
-                    <h1 class="h3 fw-bold mb-1">Crear Cuenta de Pasajero</h1>
-                    <p class="text-secondary small mb-0">Regístrate para reservar asientos en nuestra flota Embraer Phenom 300E.</p>
+                    <h1 class="h3 fw-bold mb-0">Crear Cuenta</h1>
                 </div>
 
                 <form id="registerForm" asp-route-returnUrl="@Model.ReturnUrl" method="post">
@@ -22,7 +20,7 @@
 
                     <div class="mb-3">
                         <label asp-for="Input.UserName" class="form-label fw-semibold">Nombre de usuario <span class="text-danger">*</span></label>
-                        <input asp-for="Input.UserName" class="form-control" autocomplete="username" placeholder="Ej: juan.perez" />
+                        <input asp-for="Input.UserName" class="form-control" autocomplete="username" maxlength="50" />
                         <span asp-validation-for="Input.UserName" class="text-danger small"></span>
                     </div>
 
@@ -35,12 +33,12 @@
                     <div class="row g-3 mb-3">
                         <div class="col-md-6">
                             <label asp-for="Input.Password" class="form-label fw-semibold">Contraseña <span class="text-danger">*</span></label>
-                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" placeholder="Mínimo 3 caracteres" />
+                            <input asp-for="Input.Password" class="form-control" autocomplete="new-password" />
                             <span asp-validation-for="Input.Password" class="text-danger small"></span>
                         </div>
                         <div class="col-md-6">
                             <label asp-for="Input.ConfirmPassword" class="form-label fw-semibold">Confirmar contraseña <span class="text-danger">*</span></label>
-                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" placeholder="Repite la contraseña" />
+                            <input asp-for="Input.ConfirmPassword" class="form-control" autocomplete="new-password" />
                             <span asp-validation-for="Input.ConfirmPassword" class="text-danger small"></span>
                         </div>
                     </div>
@@ -48,7 +46,7 @@
                     <div class="form-check mb-4">
                         <input asp-for="Input.AceptaPrivacidad" class="form-check-input" data-val="false" />
                         <label asp-for="Input.AceptaPrivacidad" class="form-check-label small">
-                            Acepto el tratamiento académico y confidencial de mis datos personales (DP-15).
+                            Acepto el tratamiento confidencial de mis datos personales.
                         </label>
                         <span asp-validation-for="Input.AceptaPrivacidad" class="text-danger small d-block"></span>
                     </div>
@@ -57,19 +55,19 @@
                         <a asp-controller="Home" asp-action="Index" class="btn btn-avianca-secondary">Cancelar</a>
                         <button id="registerSubmit" type="submit" class="btn btn-avianca-primary flex-grow-1">Crear Cuenta</button>
                     </div>
+
+                    <div class="text-center small text-secondary mt-3 pt-3 border-top">
+                        ¿Ya tienes una cuenta? <a asp-page="./Login" class="fw-bold">Inicia sesión aquí</a>.
+                    </div>
                 </form>
             </div>
         </div>
 
-        <div class="col-lg-4">
-            <div class="card card-avianca shadow-1 p-4 bg-light h-100">
-                <h2 class="h5 fw-bold mb-2">Registro con proveedor externo</h2>
-                <p class="text-secondary small mb-3">
-                    Inicia sesión con Microsoft para crear y vincular automáticamente tu cuenta de pasajero en SQL Server Identity.
-                </p>
-
-                @if ((Model.ExternalLogins?.Count ?? 0) > 0)
-                {
+        @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+        {
+            <div class="col-lg-4">
+                <div class="card card-avianca shadow-1 p-4 bg-light h-100 d-flex flex-column justify-content-center">
+                    <h2 class="h5 fw-bold mb-3">Registro con proveedor externo</h2>
                     <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
                         @foreach (var provider in Model.ExternalLogins!)
                         {
@@ -78,14 +76,9 @@
                             </button>
                         }
                     </form>
-                }
-
-                <hr />
-                <p class="small text-secondary mb-0">
-                    ¿Ya tienes una cuenta? <a asp-page="./Login" class="fw-bold">Inicia sesión aquí</a>.
-                </p>
+                </div>
             </div>
-        </div>
+        }
     </div>
 </div>
 

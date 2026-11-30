@@ -105,7 +105,7 @@ namespace AerolineaVIP.Controllers
 
                 if (asignaciones.Count + codigos.Count > 7)
                 {
-                    TempData["Error"] = "La solicitud supera la capacidad máxima de 7 asientos del Embraer Phenom 300E (RF-015 / RT-01).";
+                    TempData["Error"] = "La solicitud supera la capacidad máxima de 7 asientos del Embraer Phenom 300E.";
                     return RedirectToAction(nameof(SeleccionarAsientos), new { vueloId });
                 }
 
@@ -219,7 +219,7 @@ namespace AerolineaVIP.Controllers
                     var claveDoc = $"{p.tipoDocumentoCodigo}:{p.numeroDocumento}";
                     if (!documentosUnicos.Add(claveDoc))
                     {
-                        ModelState.AddModelError("", $"El documento {p.numeroDocumento} está duplicado en esta misma reserva (RF-017).");
+                        ModelState.AddModelError("", $"El documento {p.numeroDocumento} está duplicado en esta misma reserva.");
                     }
                 }
 
@@ -286,7 +286,7 @@ namespace AerolineaVIP.Controllers
 
             if (!aceptaCondiciones)
             {
-                TempData["Error"] = "Debe aceptar las condiciones de reserva y retención de 20 minutos (DP-07).";
+                TempData["Error"] = "Debe aceptar las condiciones de reserva y la política de cancelaciones.";
                 return RedirectToAction(nameof(Confirmar));
             }
 
@@ -345,7 +345,7 @@ namespace AerolineaVIP.Controllers
                         bool yaEnVuelo = asignacionesActuales.Any(a => a.pasajeroId == existente._id);
                         if (yaEnVuelo)
                         {
-                            TempData["Error"] = $"El pasajero {existente.NombreCompleto} ({existente.numeroDocumento}) ya tiene un asiento asignado en este vuelo (RF-017).";
+                            TempData["Error"] = $"El pasajero {existente.NombreCompleto} ({existente.numeroDocumento}) ya tiene un asiento asignado en este vuelo.";
                             return RedirectToAction(nameof(Pasajeros));
                         }
                         pasajerosIds.Add(existente._id);
@@ -416,7 +416,7 @@ namespace AerolineaVIP.Controllers
                 HttpContext.Session.Remove(SessionAsientos);
                 HttpContext.Session.Remove(SessionPasajerosJson);
 
-                TempData["Exito"] = $"Reserva {reserva.codigoReserva} creada en estado PENDIENTE (retención de 20 minutos). Complete el pago para confirmarla.";
+                TempData["Exito"] = $"Reserva {reserva.codigoReserva} creada. Complete el pago para confirmarla.";
                 return RedirectToAction(nameof(Pagar), new { reservaId = reserva._id });
             }
             catch (MongoWriteException ex)
@@ -456,7 +456,7 @@ namespace AerolineaVIP.Controllers
                 if (reserva.EstaExpirada)
                 {
                     await MarcarReservaExpiradaAsync(reserva);
-                    TempData["Error"] = "La ventana de 20 minutos de esta reserva ha expirado y sus asientos fueron liberados (DP-07).";
+                    TempData["Error"] = "El tiempo límite de esta reserva ha expirado y sus asientos fueron liberados.";
                     return RedirectToAction(nameof(MisReservas));
                 }
 
@@ -502,7 +502,7 @@ namespace AerolineaVIP.Controllers
                 // Prevención de pago duplicado (RF-034 / RG-10)
                 if (reserva.CompraAsociada?.estado == "PAGADA" || reserva.CompraAsociada?.PagoAprobado != null)
                 {
-                    TempData["Error"] = "Esta reserva ya cuenta con una compra pagada y aprobada (RF-034).";
+                    TempData["Error"] = "Esta reserva ya cuenta con una compra pagada y aprobada.";
                     return RedirectToAction(nameof(Exito), new { reservaId = reserva._id });
                 }
 
@@ -561,8 +561,8 @@ namespace AerolineaVIP.Controllers
                     codigoOperacion = $"SIM-{reserva.codigoReserva}-{intentoNum:D2}",
                     esSimulado = true,
                     mensajeResultado = validacion.EsRechazadoSimulado
-                        ? "Pago simulado rechazado (tarjeta terminada en 0000 según DP-06)."
-                        : "Pago simulado aprobado satisfactoriamente."
+                        ? "Pago rechazado. Verifique los datos de su tarjeta o intente con otro medio de pago."
+                        : "Pago aprobado satisfactoriamente."
                 };
 
                 compraExistente.pagos.Add(pago);
@@ -575,7 +575,7 @@ namespace AerolineaVIP.Controllers
                     else
                         await _context.Compras.ReplaceOneAsync(c => c._id == compraExistente._id, compraExistente);
 
-                    ModelState.AddModelError("", "Pago simulado RECHAZADO (terminación 0000). La reserva permanece PENDIENTE; puede reintentar con otra tarjeta ficticia.");
+                    ModelState.AddModelError("", "Pago rechazado. La reserva permanece pendiente; puede reintentar con otra tarjeta.");
                     await CargarCatalogosPagoAsync();
                     return View(form);
                 }
@@ -614,7 +614,7 @@ namespace AerolineaVIP.Controllers
                 var updateAsig = Builders<Asignacion>.Update.Set(a => a.estado, "CONFIRMADA");
                 await _context.Asignaciones.UpdateManyAsync(a => a.reservaId == reserva._id && a.estado == "PENDIENTE", updateAsig);
 
-                TempData["Exito"] = $"Pago simulado APROBADO ({pago.codigoOperacion}). Tu reserva {reserva.codigoReserva} está CONFIRMADA.";
+                TempData["Exito"] = $"Pago aprobado ({pago.codigoOperacion}). Tu reserva {reserva.codigoReserva} está confirmada.";
                 return RedirectToAction(nameof(Exito), new { reservaId = reserva._id });
             }
             catch (Exception ex)

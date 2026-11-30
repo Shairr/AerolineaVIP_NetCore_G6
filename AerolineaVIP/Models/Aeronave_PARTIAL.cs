@@ -115,7 +115,7 @@ namespace AerolineaVIP.Models
         public string? modeloNombreForm { get; set; }
 
         [Display(Name = "Capacidad máxima (asientos)")]
-        [Range(1, 7, ErrorMessage = "Por restricción operativa (RT-01), la capacidad máxima es de 7 asientos.")]
+        [Range(1, 7, ErrorMessage = "La capacidad máxima es de 7 asientos.")]
         public int capacidadAsientosForm { get; set; }
     }
 }

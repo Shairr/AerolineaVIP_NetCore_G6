@@ -17,9 +17,7 @@
     <div class="row g-4">
         <div class="col-lg-8">
             <div class="card card-avianca shadow-1 p-4">
-                <span class="badge-role badge-role-cliente mb-2">Pantalla 9 · Paso 2</span>
-                <h1 class="h3 fw-bold mb-1">Registro de Datos del Pasajero</h1>
-                <p class="text-secondary small mb-4">Validación automática de cédula ecuatoriana (módulo 10), pasaporte y celular. No se permiten pasajeros duplicados en el mismo vuelo.</p>
+                <h1 class="h3 fw-bold mb-4">Datos del Pasajero</h1>
 
                 <form asp-action="Pasajeros" method="post">
                     @Html.AntiForgeryToken()
@@ -28,7 +26,7 @@
                     @for (int i = 0; i < Model.Count; i++)
                     {
                         var asientoCod = i < asientos.Count ? asientos[i] : "";
-                        <div class="border rounded-3 p-3 mb-4 bg-light">
+                        <div class="border rounded-3 p-3 mb-4 bg-light pasajero-bloque">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="fw-bold mb-0">Pasajero @(i + 1)</h5>
                                 <span class="badge bg-danger rounded-pill px-3">Asiento @asientoCod</span>
@@ -37,7 +35,7 @@
                             <div class="row g-3 mb-3">
                                 <div class="col-md-5">
                                     <label class="form-label small fw-semibold">Tipo de documento <span class="text-danger">*</span></label>
-                                    <select name="pasajeros[@i].tipoDocumentoCodigo" class="form-select" required>
+                                    <select name="pasajeros[@i].tipoDocumentoCodigo" class="form-select tipo-doc-select" required>
                                         @foreach (var t in tiposDoc)
                                         {
                                             if (Model[i].tipoDocumentoCodigo == t.codigo)
@@ -53,18 +51,18 @@
                                 </div>
                                 <div class="col-md-7">
                                     <label class="form-label small fw-semibold">Número de documento <span class="text-danger">*</span></label>
-                                    <input name="pasajeros[@i].numeroDocumento" value="@Model[i].numeroDocumento" class="form-control" required placeholder="Ej: 1710000001 o A1234567" />
+                                    <input name="pasajeros[@i].numeroDocumento" value="@Model[i].numeroDocumento" class="form-control num-doc-input" required maxlength="@(Model[i].tipoDocumentoCodigo == "PASAPORTE" ? 15 : 10)" placeholder="Ej: 1710000001" />
                                 </div>
                             </div>
 
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold">Nombres <span class="text-danger">*</span></label>
-                                    <input name="pasajeros[@i].nombres" value="@Model[i].nombres" class="form-control" required />
+                                    <input name="pasajeros[@i].nombres" value="@Model[i].nombres" class="form-control" required maxlength="50" />
                                 </div>
                                 <div class="col-md-6">
                                     <label class="form-label small fw-semibold">Apellidos <span class="text-danger">*</span></label>
-                                    <input name="pasajeros[@i].apellidos" value="@Model[i].apellidos" class="form-control" required />
+                                    <input name="pasajeros[@i].apellidos" value="@Model[i].apellidos" class="form-control" required maxlength="50" />
                                 </div>
                             </div>
 
@@ -75,11 +73,11 @@
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label small fw-semibold">Correo electrónico</label>
-                                    <input type="email" name="pasajeros[@i].correo" value="@Model[i].correo" class="form-control" />
+                                    <input type="email" name="pasajeros[@i].correo" value="@Model[i].correo" class="form-control" maxlength="100" />
                                 </div>
                                 <div class="col-md-4">
                                     <label class="form-label small fw-semibold">Teléfono celular</label>
-                                    <input name="pasajeros[@i].telefono" value="@Model[i].telefono" class="form-control" placeholder="09xxxxxxxx" />
+                                    <input name="pasajeros[@i].telefono" value="@Model[i].telefono" class="form-control" maxlength="10" placeholder="09xxxxxxxx" />
                                 </div>
                             </div>
                         </div>
@@ -107,4 +105,25 @@
         </div>
     </div>
 </div>
+
+@section Scripts {
+    <script>
+        (function () {
+            document.querySelectorAll(".pasajero-bloque").forEach(function (bloque) {
+                const select = bloque.querySelector(".tipo-doc-select");
+                const input = bloque.querySelector(".num-doc-input");
+                function actualizarMax() {
+                    if (!select || !input) return;
+                    const max = select.value === "PASAPORTE" ? 15 : 10;
+                    input.maxLength = max;
+                    if (input.value.length > max) {
+                        input.value = input.value.slice(0, max);
+                    }
+                }
+                select?.addEventListener("change", actualizarMax);
+                actualizarMax();
+            });
+        })();
+    </script>
+}
 @**********************************************@

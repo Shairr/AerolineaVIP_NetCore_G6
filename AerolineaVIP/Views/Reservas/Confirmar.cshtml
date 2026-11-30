@@ -15,11 +15,7 @@
     <partial name="_PasosReserva" />
 
     <div class="card card-avianca shadow-2 p-4">
-        <span class="badge-role badge-role-cliente mb-2">Pantalla 10 · Paso 3</span>
-        <h1 class="h3 fw-bold mb-1">Confirmar Solicitud de Reserva</h1>
-        <p class="text-secondary small mb-4">
-            Al confirmar, el servidor revalidará la disponibilidad real en MongoDB y retendrá los asientos en estado <strong>PENDIENTE</strong> (color Morado) durante <strong>20 minutos</strong> (DP-07).
-        </p>
+        <h1 class="h3 fw-bold mb-4">Confirmar Solicitud de Reserva</h1>
 
         <div class="row g-4 mb-4">
             <div class="col-md-6">
@@ -37,7 +33,6 @@
                     <div><strong>Pasajeros:</strong> @pasajeros.Count</div>
                     <div><strong>Tarifa unitaria:</strong> @Model.PrecioTexto USD</div>
                     <div class="h3 fw-bold text-dark mt-2 mb-0">Total: $ @total.ToString("N2") USD</div>
-                    <small class="text-muted">Una reserva creada no equivale a una compra pagada (RT-04).</small>
                 </div>
             </div>
         </div>
@@ -65,7 +60,7 @@
             <div class="form-check mb-4">
                 <input class="form-check-input" type="checkbox" id="aceptaCondiciones" name="aceptaCondiciones" value="true" required />
                 <label class="form-check-label small" for="aceptaCondiciones">
-                    Acepto las condiciones operativas, la ventana de retención de 20 minutos para el pago y la política de cancelaciones (DP-07 / DP-08).
+                    Acepto las condiciones de reserva y la política de cancelaciones.
                 </label>
             </div>
 

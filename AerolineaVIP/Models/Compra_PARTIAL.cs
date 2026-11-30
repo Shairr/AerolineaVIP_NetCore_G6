@@ -117,8 +117,9 @@ namespace AerolineaVIP.Models
         [StringLength(50, MinimumLength = 5)]
         public string? nombreTitularForm { get; set; }
 
-        [Display(Name = "Número de tarjeta (simulación)")]
-        [Required(ErrorMessage = "Ingrese el número de tarjeta ficticia.")]
+        [Display(Name = "Número de tarjeta")]
+        [Required(ErrorMessage = "Ingrese el número de tarjeta.")]
+        [StringLength(23, MinimumLength = 14, ErrorMessage = "El número de tarjeta debe tener entre 14 y 19 dígitos.")]
         public string? numeroTarjetaForm { get; set; }
 
         [Display(Name = "Mes de vencimiento")]

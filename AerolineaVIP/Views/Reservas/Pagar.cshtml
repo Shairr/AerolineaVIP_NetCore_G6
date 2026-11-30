@@ -17,12 +17,7 @@
     <div class="row g-4">
         <div class="col-lg-7">
             <div class="card card-avianca shadow-2 p-4">
-                <span class="badge-role badge-role-cliente mb-2">Pantalla 11 · Paso 4 (Pago Simulado DP-06)</span>
-                <h1 class="h3 fw-bold mb-1">Pasarela de Pago Académica</h1>
-                <p class="text-secondary small mb-4">
-                    Los datos ingresados se validan en el servidor sin almacenar PAN, vencimiento ni CVV.
-                    Las tarjetas terminadas en <code>0000</code> simulan un pago <strong>RECHAZADO</strong>.
-                </p>
+                <h1 class="h3 fw-bold mb-4">Pago de Reserva</h1>
 
                 <form asp-action="Pagar" asp-route-reservaId="@Model.reservaId" method="post" id="formPagoSimulado">
                     @Html.AntiForgeryToken()
@@ -34,7 +29,7 @@
                             <select asp-for="metodoPagoForm" class="form-select">
                                 @foreach (var m in metodos)
                                 {
-                                    <option value="@m.codigo">@m.descripcion</option>
+                                    <option value="@m.codigo">@m.descripcion.Replace(" (simulación académica)", "", StringComparison.OrdinalIgnoreCase)</option>
                                 }
                             </select>
                         </div>
@@ -43,7 +38,9 @@
                             <select asp-for="marcaTarjetaForm" class="form-select">
                                 @foreach (var mk in marcas)
                                 {
-                                    <option value="@mk.codigo">@mk.descripcion</option>
+                                    <option value="@mk.codigo"
+                                            data-longitud="@(mk.longitudNumero ?? 16)"
+                                            data-cvv="@(mk.longitudCodigoSeguridad ?? 3)">@mk.descripcion</option>
                                 }
                             </select>
                         </div>
@@ -51,13 +48,13 @@
 
                     <div class="mb-3">
                         <label asp-for="nombreTitularForm" class="form-label fw-semibold"></label>
-                        <input asp-for="nombreTitularForm" class="form-control" placeholder="Ej: CARLOS ROBERTO MENDOZA" />
+                        <input asp-for="nombreTitularForm" class="form-control" maxlength="50" placeholder="Ej: CARLOS ROBERTO MENDOZA" />
                         <span asp-validation-for="nombreTitularForm" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="numeroTarjetaForm" class="form-label fw-semibold"></label>
-                        <input asp-for="numeroTarjetaForm" class="form-control" placeholder="Ej: 4532 1111 2222 9010 (terminada en 0000 = rechazo)" />
+                        <input asp-for="numeroTarjetaForm" class="form-control" maxlength="19" inputmode="numeric" autocomplete="cc-number" placeholder="0000 0000 0000 0000" />
                         <span asp-validation-for="numeroTarjetaForm" class="text-danger small"></span>
                     </div>
 
@@ -116,7 +113,7 @@
                     <dl class="row small mb-0">
                         <dt class="col-6 text-muted">Subtotal (base)</dt>
                         <dd class="col-6 text-end">$ @Model.SubtotalSinIva.ToString("N2")</dd>
-                        <dt class="col-6 text-muted">IVA 15% (demostrativo DP-05)</dt>
+                        <dt class="col-6 text-muted">IVA (15%)</dt>
                         <dd class="col-6 text-end">$ @Model.ValorIva15.ToString("N2")</dd>
                         <dt class="col-6 fw-bold h5 mt-2">Total USD</dt>
                         <dd class="col-6 text-end fw-bold h5 text-danger mt-2">@Model.ImporteTexto</dd>
@@ -137,6 +134,58 @@
             const form = document.getElementById("formPagoSimulado");
             const modalEl = document.getElementById("modalConfirmarPago");
             const modal = new bootstrap.Modal(modalEl);
+
+            const marcaSelect = document.getElementById("marcaTarjetaForm");
+            const tarjetaInput = document.getElementById("numeroTarjetaForm");
+            const cvvInput = document.getElementById("cvvForm");
+
+            function obtenerMaxDigitos() {
+                const opt = marcaSelect?.selectedOptions?.[0];
+                const raw = parseInt(opt?.dataset?.longitud || "16", 10);
+                return Number.isFinite(raw) && raw > 0 ? raw : 16;
+            }
+
+            function formatearTarjeta() {
+                if (!tarjetaInput) return;
+                const maxDigitos = obtenerMaxDigitos();
+                const maxConEspacios = maxDigitos + Math.floor((maxDigitos - 1) / 4);
+                tarjetaInput.maxLength = maxConEspacios;
+
+                const cursorAntes = tarjetaInput.selectionStart ?? tarjetaInput.value.length;
+                const digitosAntesCursor = tarjetaInput.value.slice(0, cursorAntes).replace(/\D/g, "").length;
+
+                const soloDigitos = tarjetaInput.value.replace(/\D/g, "").slice(0, maxDigitos);
+                const formateado = soloDigitos.replace(/(\d{4})(?=\d)/g, "$1 ");
+
+                if (tarjetaInput.value !== formateado) {
+                    tarjetaInput.value = formateado;
+                    if (document.activeElement === tarjetaInput) {
+                        let pos = 0;
+                        let cont = 0;
+                        while (pos < formateado.length && cont < digitosAntesCursor) {
+                            if (/\d/.test(formateado[pos])) cont++;
+                            pos++;
+                        }
+                        tarjetaInput.setSelectionRange(pos, pos);
+                    }
+                }
+            }
+
+            function actualizarReglasMarca() {
+                const opt = marcaSelect?.selectedOptions?.[0];
+                const maxCvv = parseInt(opt?.dataset?.cvv || "3", 10);
+                if (cvvInput && Number.isFinite(maxCvv) && maxCvv > 0) {
+                    cvvInput.maxLength = maxCvv;
+                    if (cvvInput.value.length > maxCvv) {
+                        cvvInput.value = cvvInput.value.slice(0, maxCvv);
+                    }
+                }
+                formatearTarjeta();
+            }
+
+            tarjetaInput?.addEventListener("input", formatearTarjeta);
+            marcaSelect?.addEventListener("change", actualizarReglasMarca);
+            actualizarReglasMarca();
 
             btnAbrir.addEventListener("click", function () {
                 document.getElementById("modalResumenReserva").textContent = "@(reserva?.codigoReserva ?? "")";

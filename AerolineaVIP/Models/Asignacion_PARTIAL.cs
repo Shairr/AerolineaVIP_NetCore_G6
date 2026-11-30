@@ -58,7 +58,7 @@ namespace AerolineaVIP.Models
                 double horasRestantes = (VueloDetalle.FechaHoraSalidaUtc - DateTime.UtcNow).TotalHours;
                 if (horasRestantes < 2 && horasRestantes > 0)
                 {
-                    return (false, "Ventana web cerrada (menos de 2 horas para la salida). Acuda al counter presencial (DP-12).");
+                    return (false, "Check-in web cerrado (menos de 2 horas para la salida). Acuda al counter presencial.");
                 }
             }
 

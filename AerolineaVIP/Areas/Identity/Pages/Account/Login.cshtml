@@ -13,9 +13,7 @@
         <div class="col-lg-5">
             <div class="card card-avianca shadow-2 p-4 h-100">
                 <div class="text-center mb-4">
-                    <span class="badge-role badge-role-cliente mb-2">Acceso Seguro · Identity</span>
-                    <h1 class="h3 fw-bold mb-1">Iniciar Sesión</h1>
-                    <p class="text-secondary small mb-0">Ingresa con tu nombre de usuario y contraseña de Aerolínea VIP.</p>
+                    <h1 class="h3 fw-bold mb-0">Iniciar Sesión</h1>
                 </div>
 
                 <form id="account" method="post">
@@ -23,13 +21,13 @@
 
                     <div class="mb-3">
                         <label asp-for="Input.UserName" class="form-label fw-semibold">Usuario <span class="text-danger">*</span></label>
-                        <input asp-for="Input.UserName" class="form-control" autocomplete="username" aria-required="true" placeholder="Ej: Pasajero, Counter, Administrador" />
+                        <input asp-for="Input.UserName" class="form-control" autocomplete="username" aria-required="true" maxlength="50" />
                         <span asp-validation-for="Input.UserName" class="text-danger small"></span>
                     </div>
 
                     <div class="mb-3">
                         <label asp-for="Input.Password" class="form-label fw-semibold">Contraseña <span class="text-danger">*</span></label>
-                        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" placeholder="Ingresa tu contraseña" />
+                        <input asp-for="Input.Password" class="form-control" autocomplete="current-password" aria-required="true" />
                         <span asp-validation-for="Input.Password" class="text-danger small"></span>
                     </div>
 
@@ -50,48 +48,25 @@
             </div>
         </div>
 
-        <div class="col-lg-5">
-            <div class="card card-avianca shadow-1 p-4 h-100 d-flex flex-column justify-content-between bg-light">
-                <div>
-                    <span class="badge bg-dark text-white rounded-pill px-3 py-2 mb-3">MOD-13 · OAuth 2.0 / OpenID Connect</span>
-                    <h2 class="h4 fw-bold mb-2">Acceso Federado Corporativo</h2>
-                    <p class="text-secondary small mb-4">
-                        También puedes autenticarte usando tu cuenta externa de Microsoft Entra ID vinculada automáticamente con ASP.NET Core Identity en SQL Server.
-                    </p>
+        @if ((Model.ExternalLogins?.Count ?? 0) > 0)
+        {
+            <div class="col-lg-5">
+                <div class="card card-avianca shadow-1 p-4 h-100 d-flex flex-column justify-content-center bg-light">
+                    <h2 class="h4 fw-bold mb-3">Acceso Corporativo</h2>
 
-                    @if ((Model.ExternalLogins?.Count ?? 0) == 0)
-                    {
-                        <div class="alert alert-warning small">
-                            No hay proveedores externos configurados en este momento.
+                    <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
+                        <div class="d-grid gap-2">
+                            @foreach (var provider in Model.ExternalLogins!)
+                            {
+                                <button type="submit" class="btn btn-microsoft-auth w-100" name="provider" value="@provider.Name">
+                                    Continuar con @provider.DisplayName
+                                </button>
+                            }
                         </div>
-                    }
-                    else
-                    {
-                        <form id="external-account" asp-page="./ExternalLogin" asp-route-returnUrl="@Model.ReturnUrl" method="post">
-                            <div class="d-grid gap-2">
-                                @foreach (var provider in Model.ExternalLogins!)
-                                {
-                                    <button type="submit" class="btn btn-microsoft-auth w-100" name="provider" value="@provider.Name"
-                                            title="Iniciar sesión con tu cuenta de @provider.DisplayName">
-                                        Continuar con @provider.DisplayName
-                                    </button>
-                                }
-                            </div>
-                        </form>
-                    }
-                </div>
-
-                <div class="mt-4 pt-3 border-top small text-secondary">
-                    <div class="fw-bold text-dark mb-1">Cuentas académicas iniciales (contraseña: <code>123</code>):</div>
-                    <ul class="mb-0 ps-3">
-                        <li><code>Superusuario</code> — Acceso total y Gestión de Roles/Permisos</li>
-                        <li><code>Administrador</code> — Dashboard, CRUDs y Reportes</li>
-                        <li><code>Counter</code> — Asistencia de reservas y Check-in</li>
-                        <li><code>Pasajero</code> — Búsqueda, reserva, pago y comprobantes</li>
-                    </ul>
+                    </form>
                 </div>
             </div>
-        </div>
+        }
     </div>
 </div>
 

@@ -4,7 +4,7 @@
 @model AerolineaVIP.Models.Reserva
 
 @{
-    ViewData["Title"] = "Comprobante Académico " + Model.codigoReserva;
+    ViewData["Title"] = "Comprobante " + Model.codigoReserva;
     var compra = Model.CompraAsociada;
     var pago = compra?.PagoAprobado;
     var factura = compra?.FacturaAcademica;
@@ -14,7 +14,6 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
-            <span class="badge-role badge-role-pasajero mb-1">Pantalla 16 · Comprobante Académico</span>
             <h1 class="h2 fw-bold mb-0">Comprobante de Venta &mdash; @(factura?.numero ?? Model.codigoReserva)</h1>
         </div>
         <div class="d-flex gap-2">
@@ -27,11 +26,11 @@
         <div class="row border-bottom pb-3 mb-4 align-items-center">
             <div class="col-md-7">
                 <h3 class="h4 fw-bold text-danger mb-1">@(emisor?.nombreComercial ?? "Aerolínea VIP S.A.")</h3>
-                <div class="small text-secondary">Identificación: @(emisor?.identificacion ?? "PROYECTO ACADÉMICO ESPE")</div>
-                <div class="small text-secondary">Dirección: @(emisor?.direccion ?? "Sangolquí, Ecuador")</div>
+                <div class="small text-secondary">Identificación: @(emisor?.identificacion ?? "Aerolínea VIP S.A.")</div>
+                <div class="small text-secondary">Dirección: @(emisor?.direccion ?? "Quito, Ecuador")</div>
             </div>
             <div class="col-md-5 text-md-end mt-3 mt-md-0">
-                <div class="small text-muted text-uppercase">Comprobante Serie Académica</div>
+                <div class="small text-muted text-uppercase">Comprobante de Venta</div>
                 <div class="h4 fw-bold text-dark mb-1">@(factura?.numero ?? "ACAD-000001")</div>
                 <div class="small text-secondary">Fecha emisión: @(factura?.fechaEmision.ToString("dd/MM/yyyy HH:mm") ?? compra?.FechaCompraTexto) UTC</div>
             </div>
@@ -73,17 +72,12 @@
                 <dl class="row small mb-0">
                     <dt class="col-6 text-muted">Subtotal base</dt>
                     <dd class="col-6 text-end">$ @((compra?.SubtotalSinIva ?? 0m).ToString("N2"))</dd>
-                    <dt class="col-6 text-muted">IVA 15% (demostrativo)</dt>
+                    <dt class="col-6 text-muted">IVA (15%)</dt>
                     <dd class="col-6 text-end">$ @((compra?.ValorIva15 ?? 0m).ToString("N2"))</dd>
                     <dt class="col-6 h5 fw-bold mt-2">Total USD</dt>
                     <dd class="col-6 text-end h5 fw-bold text-danger mt-2">@(compra?.ImporteTexto ?? Model.TotalTexto)</dd>
                 </dl>
             </div>
-        </div>
-
-        <div class="alert alert-light border small text-center mb-0">
-            <strong>Leyenda obligatoria (DP-05):</strong>
-            @(emisor?.leyendaComprobante ?? "Comprobante académico de una operación simulada. No constituye factura tributaria ni documento autorizado por el SRI.")
         </div>
     </div>
 </div>

@@ -124,7 +124,7 @@ namespace AerolineaVIP.Controllers
                 if (form.capacidadAsientosForm != 7)
                 {
                     ModelState.AddModelError(nameof(Aeronave.capacidadAsientosForm),
-                        "Por especificación operativa de Aerolínea VIP (RT-01), la capacidad de cada aeronave Embraer Phenom 300E es de 7 asientos.");
+                        "La capacidad de cada aeronave Embraer Phenom 300E es de 7 asientos.");
                 }
 
                 var existeMatricula = await _context.Aeronaves
@@ -225,7 +225,7 @@ namespace AerolineaVIP.Controllers
                 if (form.capacidadAsientosForm != 7)
                 {
                     ModelState.AddModelError(nameof(Aeronave.capacidadAsientosForm),
-                        "La capacidad operativa debe mantenerse en 7 asientos (RT-01).");
+                        "La capacidad operativa debe mantenerse en 7 asientos.");
                 }
 
                 var duplicada = await _context.Aeronaves
@@ -312,7 +312,7 @@ namespace AerolineaVIP.Controllers
 
                 if (tieneVuelos)
                 {
-                    ModelState.AddModelError("", "No se puede eliminar la aeronave porque tiene vuelos asignados en MongoDB.");
+                    ModelState.AddModelError("", "No se puede eliminar la aeronave porque tiene vuelos asignados.");
                     return View("Delete", aeronave);
                 }
 

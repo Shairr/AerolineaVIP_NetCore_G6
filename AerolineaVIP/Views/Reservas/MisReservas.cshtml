@@ -12,9 +12,6 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
-            <span class="badge-role @(esPersonal ? "badge-role-counter" : "badge-role-pasajero") mb-1">
-                Pantalla 13 · @(esPersonal ? "Asistencia Counter / Administración" : "Portal del Pasajero")
-            </span>
             <h1 class="h2 fw-bold mb-0">@(esPersonal ? "Consulta Consolidada de Reservas" : "Mis Reservas")</h1>
         </div>
         <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-avianca-primary">+ Nueva Reserva</a>
