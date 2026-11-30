@@ -14,9 +14,8 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
-            <span class="badge-role badge-role-cliente mb-1">Pantalla 6 · Resultados</span>
             <h1 class="h2 fw-bold mb-0">Resultados de Vuelos &mdash; @origen &rarr; @destino</h1>
-            <p class="text-secondary small mb-0">Pasajeros solicitados: <strong>@pasajeros</strong> @(esGalapagos ? "· Itinerario dominical de 4 tramos con escala en Guayaquil (DP-09/DP-10)" : "")</p>
+            <p class="text-secondary small mb-0">Pasajeros: <strong>@pasajeros</strong> @(esGalapagos ? "· Itinerario dominical con escala en Guayaquil" : "")</p>
         </div>
         <a asp-action="Buscar" class="btn btn-avianca-secondary">Modificar búsqueda</a>
     </div>

@@ -40,11 +40,11 @@ namespace AerolineaVIP.Models
             nombres = ValidadorEcuador.NormalizarNombrePropio(nombres);
             apellidos = ValidadorEcuador.NormalizarNombrePropio(apellidos);
 
-            if (!ValidadorEcuador.ValidarNombreApellido(nombres, 60))
-                return "Los nombres deben contener únicamente letras (entre 2 y 60 caracteres).";
+            if (!ValidadorEcuador.ValidarNombreApellido(nombres, 50))
+                return "Los nombres deben contener únicamente letras (entre 2 y 50 caracteres).";
 
-            if (!ValidadorEcuador.ValidarNombreApellido(apellidos, 60))
-                return "Los apellidos deben contener únicamente letras (entre 2 y 60 caracteres).";
+            if (!ValidadorEcuador.ValidarNombreApellido(apellidos, 50))
+                return "Los apellidos deben contener únicamente letras (entre 2 y 50 caracteres).";
 
             if (tipo == "CEDULA" && !ValidadorEcuador.ValidarCedula(numeroDocumento))
                 return "La cédula ecuatoriana ingresada no es válida (verificación módulo 10).";
@@ -91,17 +91,17 @@ namespace AerolineaVIP.Models
 
         [Display(Name = "Número de documento")]
         [Required(ErrorMessage = "El número de documento es obligatorio.")]
-        [StringLength(20, MinimumLength = 5, ErrorMessage = "El documento debe tener entre 5 y 20 caracteres.")]
+        [StringLength(15, MinimumLength = 5, ErrorMessage = "El documento debe tener entre 5 y 15 caracteres.")]
         public string numeroDocumento { get; set; } = default!;
 
         [Display(Name = "Nombres")]
         [Required(ErrorMessage = "Los nombres son obligatorios.")]
-        [StringLength(60, MinimumLength = 2)]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "Los nombres deben tener entre 2 y 50 caracteres.")]
         public string nombres { get; set; } = default!;
 
         [Display(Name = "Apellidos")]
         [Required(ErrorMessage = "Los apellidos son obligatorios.")]
-        [StringLength(60, MinimumLength = 2)]
+        [StringLength(50, MinimumLength = 2, ErrorMessage = "Los apellidos deben tener entre 2 y 50 caracteres.")]
         public string apellidos { get; set; } = default!;
 
         [Display(Name = "Fecha de nacimiento")]
@@ -114,7 +114,7 @@ namespace AerolineaVIP.Models
         public string? correo { get; set; }
 
         [Display(Name = "Teléfono celular")]
-        [StringLength(20)]
+        [StringLength(10, ErrorMessage = "El teléfono celular debe tener máximo 10 dígitos.")]
         public string? telefono { get; set; }
 
         [Display(Name = "Fecha de registro")]

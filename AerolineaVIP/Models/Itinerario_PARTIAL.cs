@@ -47,7 +47,7 @@ namespace AerolineaVIP.Models
 
                 if ((salidaSiguiente - llegadaActual).TotalMinutes < 45)
                 {
-                    return $"Escala insuficiente entre tramo {i + 1} y tramo {i + 2}: el tiempo mínimo de conexión es de 45 minutos (DP-10).";
+                    return $"Escala insuficiente entre tramo {i + 1} y tramo {i + 2}: el tiempo mínimo de conexión es de 45 minutos.";
                 }
             }
 

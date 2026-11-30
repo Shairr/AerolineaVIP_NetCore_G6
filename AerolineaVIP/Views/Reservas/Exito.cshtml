@@ -12,9 +12,8 @@
 <div class="container my-5">
     <div class="card card-avianca shadow-2 p-4 mx-auto" style="max-width: 780px;">
         <div class="text-center mb-4">
-            <span class="badge-role badge-role-pasajero mb-2">Pantalla 12 · Operación Confirmada</span>
             <h1 class="h2 fw-bold text-success mb-1">¡Compra Confirmada!</h1>
-            <p class="text-secondary mb-0">Tu reserva <strong>@Model.codigoReserva</strong> y el pago simulado fueron registrados en MongoDB.</p>
+            <p class="text-secondary mb-0">Tu reserva <strong>@Model.codigoReserva</strong> ha sido confirmada.</p>
         </div>
 
         <!-- Etiquetas diferenciadas de Reserva, Compra y Pago (RT-04) -->
@@ -44,15 +43,15 @@
             <dd class="col-sm-8 fw-bold text-danger">@Model.codigoReserva</dd>
             <dt class="col-sm-4">Código de Operación</dt>
             <dd class="col-sm-8">@(pago?.codigoOperacion ?? "—") (@(pago?.marcaTarjeta) terminada en @(pago?.ultimosCuatroDigitos))</dd>
-            <dt class="col-sm-4">Comprobante Académico</dt>
+            <dt class="col-sm-4">Comprobante</dt>
             <dd class="col-sm-8 fw-bold">@(compra?.FacturaAcademica?.numero ?? "—")</dd>
             <dt class="col-sm-4">Total Pagado</dt>
             <dd class="col-sm-8 fw-bold text-success">@(compra?.ImporteTexto ?? Model.TotalTexto) USD</dd>
         </dl>
 
         <div class="d-flex flex-wrap justify-content-center gap-2">
-            <a asp-action="Comprobante" asp-route-reservaId="@Model._id" class="btn btn-avianca-primary">Consultar Comprobante (P16)</a>
-            <a asp-controller="CheckIn" asp-action="Index" asp-route-codigoReserva="@Model.codigoReserva" class="btn btn-avianca-secondary">Ir a Check-in (P15)</a>
+            <a asp-action="Comprobante" asp-route-reservaId="@Model._id" class="btn btn-avianca-primary">Ver Comprobante</a>
+            <a asp-controller="CheckIn" asp-action="Index" asp-route-codigoReserva="@Model.codigoReserva" class="btn btn-avianca-secondary">Ir a Check-in</a>
             <a asp-action="MisReservas" class="btn btn-avianca-outline-sm">Ver Mis Reservas</a>
         </div>
     </div>

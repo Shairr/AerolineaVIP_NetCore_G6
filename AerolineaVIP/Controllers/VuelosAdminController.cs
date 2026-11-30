@@ -355,7 +355,7 @@ namespace AerolineaVIP.Controllers
             if (dia != frecuencia.diaSemana)
             {
                 ModelState.AddModelError(nameof(Vuelo.fechaOperacion),
-                    $"La fecha cae {Dias[dia]}, pero esta frecuencia opera los {Dias[frecuencia.diaSemana]} (RF-011 / RT-02).");
+                    $"La fecha cae {Dias[dia]}, pero esta frecuencia opera los {Dias[frecuencia.diaSemana]}.");
             }
 
             if (original == null && (!frecuencia.activa || !ruta.activa))
@@ -399,7 +399,7 @@ namespace AerolineaVIP.Controllers
                     bool cambiaAeronave = original?.aeronave?.aeronaveId != aeronave._id;
                     if (cambiaAeronave && aeronave.estado != "DISPONIBLE")
                     {
-                        ModelState.AddModelError(nameof(Vuelo.aeronaveId), "La aeronave seleccionada no está disponible (RF-020).");
+                        ModelState.AddModelError(nameof(Vuelo.aeronaveId), "La aeronave seleccionada no está disponible.");
                     }
 
                     if (form.estado != "CANCELADO")
@@ -431,7 +431,7 @@ namespace AerolineaVIP.Controllers
                         if (cruce != null)
                         {
                             ModelState.AddModelError(nameof(Vuelo.aeronaveId),
-                                $"Conflicto operativo (RT-03/DP-03): la aeronave {aeronave.matricula} ya tiene el vuelo {cruce.RutaTexto} de {cruce.HorarioTexto} ese día (se requieren al menos 60 min de escala).");
+                                $"Conflicto operativo: la aeronave {aeronave.matricula} ya tiene el vuelo {cruce.RutaTexto} de {cruce.HorarioTexto} ese día (se requieren al menos 60 min de escala).");
                         }
                     }
                 }

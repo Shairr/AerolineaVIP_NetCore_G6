@@ -65,17 +65,17 @@ namespace AerolineaVIP.Models
 
             if (TieneCheckInCompletado)
             {
-                return (false, "No se admite la cancelación de reservas con check-in ya completado (RG-14).", 0m, 0m);
+                return (false, "No se admite la cancelación de reservas con check-in ya completado.", 0m, 0m);
             }
 
             if (VueloPrincipal != null && VueloPrincipal.estado == "COMPLETADO")
             {
-                return (false, "No se puede cancelar una reserva cuyo vuelo ya fue completado (RG-14).", 0m, 0m);
+                return (false, "No se puede cancelar una reserva cuyo vuelo ya fue completado.", 0m, 0m);
             }
 
             if (estado == "PENDIENTE")
             {
-                return (true, "Reserva pendiente de pago: cancelación sin costo ni penalidad (DP-08).", 0m, 0m);
+                return (true, "Reserva pendiente de pago: cancelación sin costo ni penalidad.", 0m, 0m);
             }
 
             decimal montoPagado = CompraAsociada?.importe ?? TotalReserva;
@@ -83,10 +83,10 @@ namespace AerolineaVIP.Models
             {
                 decimal penalidad = Math.Round(montoPagado * 0.20m, 2);
                 decimal credito = Math.Round(montoPagado - penalidad, 2);
-                return (true, "Cancelación con más de 24h de anticipación: penalidad del 20% y 80% como crédito académico (DP-08).", penalidad, credito);
+                return (true, "Cancelación con más de 24h de anticipación: penalidad del 20% y 80% como saldo a favor.", penalidad, credito);
             }
 
-            return (true, "Cancelación con menos de 24h de anticipación: se liberan los asientos sin reembolso (DP-08).", montoPagado, 0m);
+            return (true, "Cancelación con menos de 24h de anticipación: se liberan los asientos sin reembolso.", montoPagado, 0m);
         }
 
         public static string GenerarCodigoReserva(int siguienteIdSql)

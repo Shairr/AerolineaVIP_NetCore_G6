@@ -13,7 +13,6 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
-            <span class="badge-role badge-role-administrador mb-1">Pantalla 21 · Supervisión</span>
             <h1 class="h2 fw-bold mb-0">Consultas y Reportes Administrativos</h1>
         </div>
         <div class="d-flex gap-2">
@@ -27,8 +26,8 @@
             <div class="col-md-3">
                 <label class="form-label fw-semibold small">Tipo de reporte</label>
                 <select name="tipoReporte" class="form-select">
-                    @if (tipoReporte == "ocupacion") { <option value="ocupacion" selected>Ocupación por vuelo (RF-045)</option> } else { <option value="ocupacion">Ocupación por vuelo (RF-045)</option> }
-                    @if (tipoReporte == "comercial") { <option value="comercial" selected>Actividad comercial / Pagos (RF-046)</option> } else { <option value="comercial">Actividad comercial / Pagos (RF-046)</option> }
+                    @if (tipoReporte == "ocupacion") { <option value="ocupacion" selected>Ocupación por vuelo</option> } else { <option value="ocupacion">Ocupación por vuelo</option> }
+                    @if (tipoReporte == "comercial") { <option value="comercial" selected>Actividad comercial / Pagos</option> } else { <option value="comercial">Actividad comercial / Pagos</option> }
                     @if (tipoReporte == "reservas") { <option value="reservas" selected>Reservas por estado</option> } else { <option value="reservas">Reservas por estado</option> }
                 </select>
             </div>
