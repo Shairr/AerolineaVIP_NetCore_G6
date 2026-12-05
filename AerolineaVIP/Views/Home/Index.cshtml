@@ -61,62 +61,40 @@
     <div class="card card-avianca shadow-3 p-4 border-0">
         <div class="d-flex flex-wrap align-items-center justify-content-between mb-3 border-bottom pb-2 gap-2">
             <h2 class="h4 mb-0 text-dark">Encuentra tu vuelo privado</h2>
+            <span class="small text-muted">Horarios sujetos a la programación vigente y disponibilidad de asientos</span>
         </div>
 
-        <form asp-controller="Vuelos" asp-action="Resultados" method="get" class="row g-3 align-items-end">
+        @{
+            var listaOrigen = new SelectList(aeropuertos.Select(a => new { a.codigoIATA, Texto = $"{a.localidad} ({a.codigoIATA})" }), "codigoIATA", "Texto", "UIO");
+            var listaDestino = new SelectList(aeropuertos.Where(a => a.codigoIATA != "UIO").Select(a => new { a.codigoIATA, Texto = $"{a.localidad} ({a.codigoIATA})" }), "codigoIATA", "Texto", "GYE");
+            var listaPasajeros = new SelectList(Enumerable.Range(1, 7).Select(i => new { Valor = i, Texto = i.ToString() }), "Valor", "Texto", 1);
+        }
+        @using (Html.BeginForm("Resultados", "Vuelos", FormMethod.Get, new { @class = "row g-3 align-items-end" }))
+        {
             <div class="col-md-3">
-                <label for="origenSelect" class="form-label fw-bold text-dark small mb-1">Origen</label>
-                <select id="origenSelect" name="origen" class="form-select">
-                    @foreach (var aero in aeropuertos)
-                    {
-                        if (aero.codigoIATA == "UIO")
-                        {
-                            <option value="@aero.codigoIATA" selected>@aero.localidad (@aero.codigoIATA)</option>
-                        }
-                        else
-                        {
-                            <option value="@aero.codigoIATA">@aero.localidad (@aero.codigoIATA)</option>
-                        }
-                    }
-                </select>
+                @Html.Label("origen", "Origen", new { @class = "form-label fw-bold text-dark small mb-1" })
+                @Html.DropDownList("origen", listaOrigen, new { id = "origenSelect", @class = "form-select" })
             </div>
 
             <div class="col-md-3">
-                <label for="destinoSelect" class="form-label fw-bold text-dark small mb-1">Destino</label>
-                <select id="destinoSelect" name="destino" class="form-select">
-                    @foreach (var aero in aeropuertos)
-                    {
-                        if (aero.codigoIATA == "GYE")
-                        {
-                            <option value="@aero.codigoIATA" selected>@aero.localidad (@aero.codigoIATA)</option>
-                        }
-                        else if (aero.codigoIATA != "UIO")
-                        {
-                            <option value="@aero.codigoIATA">@aero.localidad (@aero.codigoIATA)</option>
-                        }
-                    }
-                </select>
+                @Html.Label("destino", "Destino", new { @class = "form-label fw-bold text-dark small mb-1" })
+                @Html.DropDownList("destino", listaDestino, new { id = "destinoSelect", @class = "form-select" })
             </div>
 
             <div class="col-md-3">
-                <label for="fechaSalida" class="form-label fw-bold text-dark small mb-1">Fecha de Salida</label>
-                <input type="date" id="fechaSalida" name="fechaSalida" class="form-control" value="@fechaSugerida" />
+                @Html.Label("fechaSalida", "Fecha de Salida", new { @class = "form-label fw-bold text-dark small mb-1" })
+                @Html.TextBox("fechaSalida", fechaSugerida, new { id = "fechaSalida", type = "date", @class = "form-control" })
             </div>
 
             <div class="col-md-1">
-                <label for="pasajerosInput" class="form-label fw-bold text-dark small mb-1">Pasajeros</label>
-                <select id="pasajerosInput" name="pasajeros" class="form-select">
-                    @for (int i = 1; i <= 7; i++)
-                    {
-                        <option value="@i">@i</option>
-                    }
-                </select>
+                @Html.Label("pasajeros", "Pasajeros", new { @class = "form-label fw-bold text-dark small mb-1" })
+                @Html.DropDownList("pasajeros", listaPasajeros, new { id = "pasajerosInput", @class = "form-select" })
             </div>
 
             <div class="col-md-2">
                 <button type="submit" class="btn btn-avianca-primary w-100">Buscar vuelos</button>
             </div>
-        </form>
+        }
     </div>
 </section>
 
@@ -124,7 +102,7 @@
     <div class="d-flex flex-wrap align-items-center justify-content-between mb-4 gap-2">
         <div>
             <h2 class="h3 fw-bold mb-1">Destinos autorizados en Ecuador</h2>
-            <p class="text-secondary mb-0 small">Operaciones regulares desde Quito (UIO)</p>
+            <p class="text-secondary mb-0 small">Operaciones ejecutivas regulares desde Quito (UIO) con disponibilidad actualizada</p>
         </div>
         <a asp-controller="Vuelos" asp-action="Buscar" class="text-danger fw-bold small">Ver todas las frecuencias &rarr;</a>
     </div>
@@ -203,7 +181,7 @@
             <div class="p-3">
                 <h4 class="h5 fw-bold mb-2 text-danger">Asistencia Integral en Counter</h4>
                 <p class="text-secondary small mb-0">
-                    Atención personalizada para pasajeros tanto en línea como en mostrador.
+                    Misma plataforma monolítica para pasajeros y personal de mostrador con control de acceso basado en roles.
                 </p>
             </div>
         </div>

@@ -22,7 +22,7 @@
                 </div>
                 <div class="col-md-7">
                     <label asp-for="numeroDocumento" class="form-label fw-semibold"></label>
-                    <input asp-for="numeroDocumento" class="form-control" maxlength="@(Model.tipoDocumentoCodigo == "PASAPORTE" ? 15 : 10)" />
+                    <input asp-for="numeroDocumento" class="form-control" />
                     <span asp-validation-for="numeroDocumento" class="text-danger small"></span>
                 </div>
             </div>
@@ -30,12 +30,12 @@
             <div class="row g-3 mb-3">
                 <div class="col-md-6">
                     <label asp-for="nombres" class="form-label fw-semibold"></label>
-                    <input asp-for="nombres" class="form-control" maxlength="50" />
+                    <input asp-for="nombres" class="form-control" />
                     <span asp-validation-for="nombres" class="text-danger small"></span>
                 </div>
                 <div class="col-md-6">
                     <label asp-for="apellidos" class="form-label fw-semibold"></label>
-                    <input asp-for="apellidos" class="form-control" maxlength="50" />
+                    <input asp-for="apellidos" class="form-control" />
                     <span asp-validation-for="apellidos" class="text-danger small"></span>
                 </div>
             </div>
@@ -48,12 +48,12 @@
                 </div>
                 <div class="col-md-4">
                     <label asp-for="correo" class="form-label fw-semibold"></label>
-                    <input asp-for="correo" class="form-control" maxlength="100" />
+                    <input asp-for="correo" class="form-control" />
                     <span asp-validation-for="correo" class="text-danger small"></span>
                 </div>
                 <div class="col-md-4">
                     <label asp-for="telefono" class="form-label fw-semibold"></label>
-                    <input asp-for="telefono" class="form-control" maxlength="10" placeholder="09xxxxxxxx" />
+                    <input asp-for="telefono" class="form-control" />
                     <span asp-validation-for="telefono" class="text-danger small"></span>
                 </div>
             </div>
@@ -65,23 +65,4 @@
         </form>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        (function () {
-            const tipoDoc = document.getElementById("tipoDocumentoCodigo");
-            const numDoc = document.getElementById("numeroDocumento");
-            function actualizarMaxDoc() {
-                if (!tipoDoc || !numDoc) return;
-                const max = tipoDoc.value === "PASAPORTE" ? 15 : 10;
-                numDoc.maxLength = max;
-                if (numDoc.value.length > max) {
-                    numDoc.value = numDoc.value.slice(0, max);
-                }
-            }
-            tipoDoc?.addEventListener("change", actualizarMaxDoc);
-            actualizarMaxDoc();
-        })();
-    </script>
-}
 @**********************************************@

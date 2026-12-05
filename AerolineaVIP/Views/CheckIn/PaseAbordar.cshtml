@@ -10,6 +10,7 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-2">
         <div>
+            <span class="badge-role badge-role-pasajero mb-1">Pase de Abordar Digital</span>
             <h1 class="h2 fw-bold mb-0">Pase de Abordar VIP &mdash; @Model.codigoReserva</h1>
         </div>
         <div class="d-flex gap-2">
@@ -67,8 +68,9 @@
                             <div class="small text-secondary">
                                 <div>Reserva: <strong>@Model.codigoReserva</strong></div>
                                 <div>Aeronave: <strong>@(vuelo?.aeronave?.matricula ?? "Phenom 300E")</strong></div>
+                                <div class="text-muted">Documento académico sin validez legal aeronáutica.</div>
                             </div>
-                            <svg width="74" height="74" viewBox="0 0 74 74" aria-label="Código QR">
+                            <svg width="74" height="74" viewBox="0 0 74 74" aria-label="Código QR académico">
                                 <rect width="74" height="74" fill="#ffffff" stroke="#1a1a1a" stroke-width="2" />
                                 <rect x="6" y="6" width="18" height="18" fill="#1a1a1a" />
                                 <rect x="10" y="10" width="10" height="10" fill="#ffffff" />

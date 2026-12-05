@@ -11,21 +11,26 @@
 
 <div class="container my-4">
     <div class="mb-4">
-        <h1 class="h2 fw-bold mb-0">Check-in en Línea</h1>
+        <span class="badge-role badge-role-cliente mb-1">Check-in en Línea</span>
+        <h1 class="h2 fw-bold mb-1">Check-in en Línea</h1>
+        <p class="text-secondary mb-0">
+            Ingresa tu código de reserva para completar el registro de embarque (disponible desde 24 hasta 2 horas antes de la salida del vuelo).
+        </p>
     </div>
 
-    <form asp-action="Index" method="get" class="card card-avianca shadow-1 p-3 mb-4">
+    @using (Html.BeginForm("Index", "CheckIn", FormMethod.Get, new { @class = "card card-avianca shadow-1 p-3 mb-4" }))
+    {
         <div class="row g-2 align-items-end">
             <div class="col-md-8">
-                <label class="form-label fw-semibold small">Código de reserva</label>
-                <input type="text" name="codigoReserva" value="@ViewBag.CodigoBuscado" class="form-control text-uppercase" placeholder="Ej: RV00000001" />
+                @Html.Label("codigoReserva", "Código de reserva", new { @class = "form-label fw-semibold small" })
+                @Html.TextBox("codigoReserva", ViewBag.CodigoBuscado as string, new { @class = "form-control text-uppercase", placeholder = "Ej: RV00000001" })
             </div>
             <div class="col-md-4 d-flex gap-2">
                 <button type="submit" class="btn btn-avianca-primary-sm flex-grow-1">Buscar reserva</button>
                 <a asp-controller="Reservas" asp-action="MisReservas" class="btn btn-avianca-outline-sm">Mis Reservas</a>
             </div>
         </div>
-    </form>
+    }
 
     @if (Model == null)
     {
@@ -51,30 +56,31 @@
                         <span class="badge @Model.ClaseEstado rounded-pill px-3 py-2">@Model.estado</span>
                     </div>
 
-                    <form asp-action="Procesar" method="post">
+                    @{
+                        var elegiblesCheckIn = Model.Asignaciones
+                            .Where(a => a.EvaluarElegibilidadCheckIn(Model, Model.CompraAsociada, esCounterOAdmin).Elegible)
+                            .ToList();
+                        var itemsElegibles = new MultiSelectList(
+                            elegiblesCheckIn.Select(a => new { Id = a._id, Texto = $"{a.CodigoAsiento} · {a.PasajeroDetalle?.NombreCompleto ?? "Pasajero"} ({a.PasajeroDetalle?.numeroDocumento ?? "—"})" }),
+                            "Id", "Texto",
+                            elegiblesCheckIn.Select(a => a._id));
+                    }
+
+                    @using (Html.BeginForm("Procesar", "CheckIn", FormMethod.Post))
+                    {
                         @Html.AntiForgeryToken()
-                        <input type="hidden" name="reservaId" value="@Model._id" />
+                        @Html.Hidden("reservaId", Model._id)
 
                         <div class="table-responsive mb-3">
                             <table class="table align-middle mb-0">
                                 <thead class="table-light">
-                                    <tr><th>Elegir</th><th>Pasajero</th><th>Documento</th><th>Asiento</th><th>Estado</th></tr>
+                                    <tr><th>Pasajero</th><th>Documento</th><th>Asiento</th><th>Estado</th></tr>
                                 </thead>
                                 <tbody>
                                     @foreach (var asig in Model.Asignaciones)
                                     {
                                         var eval = asig.EvaluarElegibilidadCheckIn(Model, Model.CompraAsociada, esCounterOAdmin);
                                         <tr>
-                                            <td>
-                                                @if (eval.Elegible)
-                                                {
-                                                    <input type="checkbox" class="form-check-input" name="asignacionesSeleccionadas" value="@asig._id" checked />
-                                                }
-                                                else
-                                                {
-                                                    <input type="checkbox" class="form-check-input" disabled />
-                                                }
-                                            </td>
                                             <td class="fw-semibold">@(asig.PasajeroDetalle?.NombreCompleto ?? "Pasajero")</td>
                                             <td class="small">@(asig.PasajeroDetalle?.numeroDocumento ?? "—")</td>
                                             <td class="fw-bold text-danger">@asig.CodigoAsiento</td>
@@ -98,15 +104,21 @@
                             </table>
                         </div>
 
-                        <div class="form-check mb-4">
-                            <input class="form-check-input" type="checkbox" id="declaraSeguridad" name="declaraSeguridad" value="true" required />
-                            <label class="form-check-label small" for="declaraSeguridad">
-                                Declaro que el equipaje cumple la normativa de seguridad aeronáutica (sin artículos peligrosos) y confirmo mi registro de embarque.
-                            </label>
-                        </div>
+                        @if (elegiblesCheckIn.Any())
+                        {
+                            <div class="mb-3">
+                                @Html.Label("asignacionesSeleccionadas", "Pasajeros elegibles seleccionados para Check-in", new { @class = "form-label small fw-semibold" })
+                                @Html.ListBox("asignacionesSeleccionadas", itemsElegibles, new { @class = "form-select", size = Math.Min(7, Math.Max(2, elegiblesCheckIn.Count)) })
+                            </div>
+
+                            <div class="form-check mb-4">
+                                @Html.CheckBox("declaraSeguridad", false, new { id = "declaraSeguridad", @class = "form-check-input", required = "required" })
+                                @Html.Label("declaraSeguridad", "Declaro que el equipaje cumple la normativa de seguridad aeronáutica (sin artículos peligrosos) y confirmo mi registro de embarque.", new { @class = "form-check-label small" })
+                            </div>
+                        }
 
                         <div class="d-flex flex-wrap gap-2">
-                            @if (Model.Asignaciones.Any(a => a.EvaluarElegibilidadCheckIn(Model, Model.CompraAsociada, esCounterOAdmin).Elegible))
+                            @if (elegiblesCheckIn.Any())
                             {
                                 <button type="submit" class="btn btn-avianca-primary">Confirmar Check-in</button>
                             }
@@ -117,7 +129,7 @@
                                 </a>
                             }
                         </div>
-                    </form>
+                    }
                 </div>
             </div>
 

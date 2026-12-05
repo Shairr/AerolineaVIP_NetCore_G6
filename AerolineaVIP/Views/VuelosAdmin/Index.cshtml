@@ -14,6 +14,7 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
+            <span class="badge-role badge-role-administrador mb-1">Operación Aérea</span>
             <h1 class="h2 fw-bold mb-0">Administración de Vuelos e Itinerarios</h1>
         </div>
         @if (puedeCrear)
@@ -22,30 +23,27 @@
         }
     </div>
 
-    <form asp-action="Index" method="get" class="card card-avianca shadow-1 p-3 mb-4">
+    @using (Html.BeginForm("Index", "VuelosAdmin", FormMethod.Get, new { @class = "card card-avianca shadow-1 p-3 mb-4" }))
+    {
         <div class="row g-3 align-items-end">
             <div class="col-md-4">
-                <label class="form-label fw-semibold small">Ruta</label>
-                <select name="rutaFiltro" class="form-select" asp-items="ViewBag.RutasFiltro">
-                    <option value="">Todas las rutas</option>
-                </select>
+                @Html.Label("rutaFiltro", "Ruta", new { @class = "form-label fw-semibold small" })
+                @Html.DropDownList("rutaFiltro", ViewBag.RutasFiltro as SelectList, "Todas las rutas", new { @class = "form-select" })
             </div>
             <div class="col-md-3">
-                <label class="form-label fw-semibold small">Estado</label>
-                <select name="estadoFiltro" class="form-select" asp-items="ViewBag.EstadosFiltro">
-                    <option value="">Todos los estados</option>
-                </select>
+                @Html.Label("estadoFiltro", "Estado", new { @class = "form-label fw-semibold small" })
+                @Html.DropDownList("estadoFiltro", ViewBag.EstadosFiltro as SelectList, "Todos los estados", new { @class = "form-select" })
             </div>
             <div class="col-md-3">
-                <label class="form-label fw-semibold small">Fecha de operación</label>
-                <input type="date" name="fechaFiltro" value="@ViewBag.FechaFiltro" class="form-control" />
+                @Html.Label("fechaFiltro", "Fecha de operación", new { @class = "form-label fw-semibold small" })
+                @Html.TextBox("fechaFiltro", ViewBag.FechaFiltro as string, new { type = "date", @class = "form-control" })
             </div>
             <div class="col-md-2 d-flex gap-2">
                 <button type="submit" class="btn btn-avianca-primary-sm flex-grow-1">Filtrar</button>
                 <a asp-action="Index" class="btn btn-avianca-outline-sm">Reset</a>
             </div>
         </div>
-    </form>
+    }
 
     <div class="card card-avianca border-0 shadow-1">
         <div class="table-responsive">

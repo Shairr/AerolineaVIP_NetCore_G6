@@ -14,6 +14,7 @@
 <div class="container my-4">
     <div class="d-flex justify-content-between align-items-center mb-4">
         <div>
+            <span class="badge-role badge-role-cliente mb-1">Gestión de Reserva</span>
             <h1 class="h2 fw-bold mb-0">Reserva @Model.codigoReserva</h1>
         </div>
         <a asp-action="MisReservas" class="btn btn-avianca-secondary">Volver a Mis Reservas</a>
@@ -54,7 +55,7 @@
 
         <div class="col-lg-5">
             <div class="card card-avianca shadow-1 p-4">
-                <h4 class="fw-bold border-bottom pb-2 mb-3">Cancelación de Reserva</h4>
+                <h4 class="fw-bold border-bottom pb-2 mb-3">Política de Cancelación</h4>
                 <div class="alert @(permiteCancelar ? "alert-warning" : "alert-secondary") small">
                     @mensajePolitica
                 </div>
@@ -64,19 +65,20 @@
                     <dl class="row small mb-3">
                         <dt class="col-7 text-muted">Penalidad estimada</dt>
                         <dd class="col-5 text-end fw-bold">$ @penalidad.ToString("N2")</dd>
-                        <dt class="col-7 text-muted">Saldo a favor</dt>
+                        <dt class="col-7 text-muted">Crédito académico a favor</dt>
                         <dd class="col-5 text-end fw-bold text-success">$ @credito.ToString("N2")</dd>
                     </dl>
 
-                    <form asp-action="Cancelar" method="post" onsubmit="return confirm('¿Confirma la cancelación definitiva de la reserva @Model.codigoReserva? Los asientos serán liberados inmediatamente.');">
+                    @using (Html.BeginForm("Cancelar", "Reservas", FormMethod.Post, new { onsubmit = $"return confirm('¿Confirma la cancelación definitiva de la reserva {Model.codigoReserva}? Los asientos serán liberados inmediatamente.');" }))
+                    {
                         @Html.AntiForgeryToken()
-                        <input type="hidden" name="reservaId" value="@Model._id" />
+                        @Html.Hidden("reservaId", Model._id)
                         <div class="mb-3">
-                            <label for="motivo" class="form-label small fw-semibold">Motivo de cancelación (opcional)</label>
-                            <textarea id="motivo" name="motivo" rows="2" class="form-control" placeholder="Indica el motivo de la solicitud..."></textarea>
+                            @Html.Label("motivo", "Motivo de cancelación (opcional)", new { @class = "form-label small fw-semibold" })
+                            @Html.TextArea("motivo", string.Empty, 2, 40, new { id = "motivo", @class = "form-control", placeholder = "Indica el motivo de la solicitud..." })
                         </div>
                         <button type="submit" class="btn btn-danger rounded-pill w-100 fw-bold">Solicitar Cancelación y Liberar Asientos</button>
-                    </form>
+                    }
                 }
             </div>
         </div>

@@ -23,12 +23,14 @@
 
 <div class="container my-4">
     <div class="mb-4">
-        <h1 class="h2 fw-bold mb-0">Configurar Permisos del Rol</h1>
+        <h1 class="h2 fw-bold mb-1">Configurar Permisos del Rol</h1>
+        <p class="text-secondary mb-0">Configura los permisos de acceso habilitados para cada módulo del sistema.</p>
     </div>
 
-    <form asp-action="Guardar" method="post">
+    @using (Html.BeginForm("Guardar", "Permisos", FormMethod.Post))
+    {
         @Html.AntiForgeryToken()
-        <input type="hidden" name="rolId" value="@Model.Id" />
+        @Html.Hidden("rolId", Model.Id)
 
         <div class="card card-avianca shadow-1 p-4">
             <div class="alert alert-light border rounded-3 mb-4 fw-bold text-center text-dark">
@@ -57,12 +59,7 @@
                                     bool estaActivo = permisosActivos.Contains(valorPermiso);
                                     <td>
                                         <div class="form-check form-switch d-inline-block">
-                                            <input class="form-check-input"
-                                                   type="checkbox"
-                                                   role="switch"
-                                                   name="permisosSeleccionados"
-                                                   value="@valorPermiso"
-                                                   @(estaActivo ? "checked" : "") />
+                                            @Html.CheckBox("permisosSeleccionados", estaActivo, new { @class = "form-check-input", role = "switch", value = valorPermiso, id = $"perm_{mod.Clave}_{accion}" })
                                         </div>
                                     </td>
                                 }
@@ -77,6 +74,6 @@
                 <button type="submit" class="btn btn-avianca-primary">Guardar Cambios</button>
             </div>
         </div>
-    </form>
+    }
 </div>
 @**********************************************@

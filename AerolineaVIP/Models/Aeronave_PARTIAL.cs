@@ -81,6 +81,28 @@ namespace AerolineaVIP.Models
                 _ => 0
             };
         }
+
+        //********************************************
+        // Reglas de negocio de flota (RT-01 / DP-02 / DP-11 / PU-01 / PU-04)
+        public static bool EsCodigoAsientoValido(string? codigo)
+        {
+            return !string.IsNullOrWhiteSpace(codigo) && MapearCodigoANumero(codigo) > 0;
+        }
+
+        public string? ValidarCapacidadPhenom300E()
+        {
+            if (capacidadAsientosForm != 7)
+            {
+                return "La capacidad de cada aeronave Embraer Phenom 300E es exactamente de 7 asientos.";
+            }
+            return null;
+        }
+
+        public bool EstaDisponibleParaVuelo()
+        {
+            return string.Equals(estado, "DISPONIBLE", StringComparison.OrdinalIgnoreCase);
+        }
+        //********************************************
     }
 
     public class AeronaveMetadata
@@ -115,7 +137,7 @@ namespace AerolineaVIP.Models
         public string? modeloNombreForm { get; set; }
 
         [Display(Name = "Capacidad máxima (asientos)")]
-        [Range(1, 7, ErrorMessage = "La capacidad máxima es de 7 asientos.")]
+        [Range(1, 7, ErrorMessage = "La capacidad máxima de la aeronave es de 7 asientos.")]
         public int capacidadAsientosForm { get; set; }
     }
 }

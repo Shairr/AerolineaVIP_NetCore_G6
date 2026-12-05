@@ -9,7 +9,8 @@
 
 <div class="container my-4 d-flex justify-content-center">
     <div class="card card-avianca shadow-2 p-4" style="max-width: 680px; width: 100%;">
-        <h1 class="h3 fw-bold mb-3">Editar Vuelo</h1>
+        <h1 class="h3 fw-bold mb-1">Editar Vuelo</h1>
+        <p class="text-secondary small mb-4">Si el vuelo posee asientos asignados no se permitirá alterar frecuencia, fecha ni retirar la aeronave.</p>
 
         <form asp-action="Edit" asp-route-id="@Model._id" method="post">
             <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>

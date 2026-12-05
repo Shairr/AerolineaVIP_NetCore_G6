@@ -121,10 +121,10 @@ namespace AerolineaVIP.Controllers
                     form.matricula = form.matricula.Trim().ToUpperInvariant();
                 }
 
-                if (form.capacidadAsientosForm != 7)
+                var errorCapacidad = form.ValidarCapacidadPhenom300E();
+                if (errorCapacidad != null)
                 {
-                    ModelState.AddModelError(nameof(Aeronave.capacidadAsientosForm),
-                        "La capacidad de cada aeronave Embraer Phenom 300E es de 7 asientos.");
+                    ModelState.AddModelError(nameof(Aeronave.capacidadAsientosForm), errorCapacidad);
                 }
 
                 var existeMatricula = await _context.Aeronaves

@@ -13,6 +13,7 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
+            <span class="badge-role badge-role-administrador mb-1">Supervisión Operativa</span>
             <h1 class="h2 fw-bold mb-0">Consultas y Reportes Administrativos</h1>
         </div>
         <div class="d-flex gap-2">
@@ -21,30 +22,35 @@
         </div>
     </div>
 
-    <form asp-action="Reportes" method="get" class="card card-avianca shadow-1 p-3 mb-4">
+    @{
+        var listaTiposReporte = new SelectList(new[]
+        {
+            new { Valor = "ocupacion", Texto = "Ocupación por vuelo" },
+            new { Valor = "comercial", Texto = "Actividad comercial y pagos" },
+            new { Valor = "reservas", Texto = "Reservas por estado" }
+        }, "Valor", "Texto", tipoReporte);
+    }
+    @using (Html.BeginForm("Reportes", "Admin", FormMethod.Get, new { @class = "card card-avianca shadow-1 p-3 mb-4" }))
+    {
         <div class="row g-3 align-items-end">
             <div class="col-md-3">
-                <label class="form-label fw-semibold small">Tipo de reporte</label>
-                <select name="tipoReporte" class="form-select">
-                    @if (tipoReporte == "ocupacion") { <option value="ocupacion" selected>Ocupación por vuelo</option> } else { <option value="ocupacion">Ocupación por vuelo</option> }
-                    @if (tipoReporte == "comercial") { <option value="comercial" selected>Actividad comercial / Pagos</option> } else { <option value="comercial">Actividad comercial / Pagos</option> }
-                    @if (tipoReporte == "reservas") { <option value="reservas" selected>Reservas por estado</option> } else { <option value="reservas">Reservas por estado</option> }
-                </select>
+                @Html.Label("tipoReporte", "Tipo de reporte", new { @class = "form-label fw-semibold small" })
+                @Html.DropDownList("tipoReporte", listaTiposReporte, new { @class = "form-select" })
             </div>
             <div class="col-md-3">
-                <label class="form-label fw-semibold small">Desde</label>
-                <input type="date" name="fechaDesde" value="@ViewBag.FechaDesde" class="form-control" />
+                @Html.Label("fechaDesde", "Desde", new { @class = "form-label fw-semibold small" })
+                @Html.TextBox("fechaDesde", ViewBag.FechaDesde as string, new { type = "date", @class = "form-control" })
             </div>
             <div class="col-md-3">
-                <label class="form-label fw-semibold small">Hasta</label>
-                <input type="date" name="fechaHasta" value="@ViewBag.FechaHasta" class="form-control" />
+                @Html.Label("fechaHasta", "Hasta", new { @class = "form-label fw-semibold small" })
+                @Html.TextBox("fechaHasta", ViewBag.FechaHasta as string, new { type = "date", @class = "form-control" })
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-avianca-primary-sm flex-grow-1">Consultar</button>
                 <a asp-action="Reportes" class="btn btn-avianca-outline-sm">Reset</a>
             </div>
         </div>
-    </form>
+    }
 
     @if (tipoReporte == "comercial")
     {

@@ -83,7 +83,7 @@ namespace AerolineaVIP.Controllers
 
                 if (permisosSeleccionados != null)
                 {
-                    foreach (var permiso in permisosSeleccionados.Distinct())
+                    foreach (var permiso in permisosSeleccionados.Where(p => !string.IsNullOrWhiteSpace(p) && p.Contains('.')).Distinct())
                     {
                         await _roleManager.AddClaimAsync(rol, new Claim("Permission", permiso));
                     }

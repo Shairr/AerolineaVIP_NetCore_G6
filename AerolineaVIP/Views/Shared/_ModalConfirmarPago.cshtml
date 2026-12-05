@@ -5,21 +5,22 @@
     <div class="modal-dialog modal-dialog-centered">
         <div class="modal-content border-0 shadow-3">
             <div class="modal-header bg-dark text-white">
-                <h5 class="modal-title text-white fw-bold" id="modalConfirmarPagoLabel">Confirmar Pago</h5>
+                <h5 class="modal-title text-white fw-bold" id="modalConfirmarPagoLabel">Confirmación de Pago</h5>
                 <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Cerrar"></button>
             </div>
             <div class="modal-body p-4">
                 <p class="mb-3">
-                    Confirme los detalles de su transacción para completar la compra de su reserva.
+                    Está a punto de confirmar el pago de su reserva en <strong>Aerolínea VIP</strong>.
+                    Por tu seguridad, el número completo de tarjeta, la fecha de vencimiento y el código CVV <strong>no se almacenan</strong> en el sistema.
                 </p>
                 <div class="alert alert-light border small mb-0">
-                    <div><strong>Reserva:</strong> <span id="modalResumenReserva">—</span></div>
-                    <div><strong>Total a pagar:</strong> <span id="modalResumenMonto" class="text-danger fw-bold">—</span></div>
+                    <div><strong>Reserva:</strong> <span id="modalResumenReserva">@(ViewData["ModalReservaCodigo"] ?? "—")</span></div>
+                    <div><strong>Total a pagar:</strong> <span id="modalResumenMonto" class="text-danger fw-bold">@(ViewData["ModalReservaMonto"] ?? "—")</span></div>
                 </div>
             </div>
             <div class="modal-footer border-0">
                 <button type="button" class="btn btn-avianca-secondary" data-bs-dismiss="modal">Revisar datos</button>
-                <button type="button" id="btnConfirmarPagoModal" class="btn btn-avianca-primary">Confirmar y Pagar</button>
+                <button type="submit" form="formPagoSimulado" id="btnConfirmarPagoModal" class="btn btn-avianca-primary">Confirmar y Pagar</button>
             </div>
         </div>
     </div>

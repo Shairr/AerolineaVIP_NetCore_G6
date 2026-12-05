@@ -12,11 +12,14 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-4 gap-3">
         <div>
-            <h1 class="h2 fw-bold mb-0">Panel de Indicadores y Administración</h1>
+            <span class="badge-role badge-role-administrador mb-1">Panel Ejecutivo</span>
+            <h1 class="h2 fw-bold mb-1">Panel de Indicadores y Administración</h1>
+            <p class="text-secondary small mb-0">Resumen operacional y comercial en tiempo real de Aerolínea VIP.</p>
         </div>
-        <a asp-action="Reportes" class="btn btn-avianca-primary">Ver Reportes</a>
+        <a asp-action="Reportes" class="btn btn-avianca-primary">Ver Reportes Detallados</a>
     </div>
 
+    <!-- KPIs Reales MOD-12 -->
     <div class="row g-3 mb-4">
         <div class="col-6 col-lg-3">
             <div class="kpi-card-avianca p-3 h-100">
@@ -34,7 +37,7 @@
         </div>
         <div class="col-6 col-lg-3">
             <div class="kpi-card-avianca p-3 h-100">
-                <div class="kpi-label mb-1">Ingresos</div>
+                <div class="kpi-label mb-1">Ingresos Simulados</div>
                 <div class="kpi-value text-success">$@(((decimal)(ViewBag.IngresosSimulados ?? 0m)).ToString("N0"))</div>
                 <div class="small text-secondary mt-1">@ViewBag.ComprasPagadas compras pagadas (USD)</div>
             </div>
@@ -48,11 +51,13 @@
         </div>
     </div>
 
-    <h2 class="h4 fw-bold mb-3">Módulos Administrativos</h2>
+    <!-- Accesos Funcionales a los Módulos Principales -->
+    <h2 class="h4 fw-bold mb-3">Accesos a Módulos Administrativos</h2>
     <div class="row g-3 mb-4">
         <div class="col-md-6 col-lg-4">
             <div class="card card-avianca card-avianca-interactive p-3 h-100">
-                <h5 class="fw-bold mb-3">Vuelos e Itinerarios</h5>
+                <h5 class="fw-bold mb-1">Vuelos e Itinerarios</h5>
+                <p class="small text-secondary mb-3">Programación de vuelos, horarios e itinerarios activos.</p>
                 <div class="mt-auto d-flex gap-2">
                     <a asp-controller="VuelosAdmin" asp-action="Index" class="btn btn-avianca-primary-sm">Vuelos</a>
                     <a asp-controller="ItinerariosAdmin" asp-action="Index" class="btn btn-avianca-outline-sm">Itinerarios</a>
@@ -61,7 +66,8 @@
         </div>
         <div class="col-md-6 col-lg-4">
             <div class="card card-avianca card-avianca-interactive p-3 h-100">
-                <h5 class="fw-bold mb-3">Flota y Rutas</h5>
+                <h5 class="fw-bold mb-1">Flota y Rutas</h5>
+                <p class="small text-secondary mb-3">Administración de la flota Embraer Phenom 300E, rutas y aeropuertos.</p>
                 <div class="mt-auto d-flex gap-2 flex-wrap">
                     <a asp-controller="AeronavesAdmin" asp-action="Index" class="btn btn-avianca-primary-sm">Aeronaves</a>
                     <a asp-controller="RutasAdmin" asp-action="Index" class="btn btn-avianca-outline-sm">Rutas</a>
@@ -71,7 +77,8 @@
         </div>
         <div class="col-md-6 col-lg-4">
             <div class="card card-avianca card-avianca-interactive p-3 h-100">
-                <h5 class="fw-bold mb-3">Pasajeros, Reservas y Seguridad</h5>
+                <h5 class="fw-bold mb-1">Pasajeros, Reservas y Seguridad</h5>
+                <p class="small text-secondary mb-3">Padrón de pasajeros, cuentas de usuario y control de roles y permisos.</p>
                 <div class="mt-auto d-flex gap-2 flex-wrap">
                     <a asp-controller="PasajerosAdmin" asp-action="Index" class="btn btn-avianca-primary-sm">Pasajeros</a>
                     <a asp-controller="Usuarios" asp-action="Index" class="btn btn-avianca-outline-sm">Usuarios</a>
