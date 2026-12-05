@@ -143,12 +143,7 @@ namespace AerolineaVIP.Controllers
                         continue;
                     }
 
-                    var checkInDoc = new CheckInEmb
-                    {
-                        idSql = nextCheckInSql++,
-                        fechaRegistro = DateTime.UtcNow,
-                        estado = "COMPLETADO"
-                    };
+                    var checkInDoc = Asignacion.CrearCheckInCompletado(nextCheckInSql++, DateTime.UtcNow);
 
                     await _context.Asignaciones.UpdateOneAsync(
                         a => a._id == asig._id,

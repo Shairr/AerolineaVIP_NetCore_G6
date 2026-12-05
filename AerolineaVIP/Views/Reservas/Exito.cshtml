@@ -12,8 +12,9 @@
 <div class="container my-5">
     <div class="card card-avianca shadow-2 p-4 mx-auto" style="max-width: 780px;">
         <div class="text-center mb-4">
+            <span class="badge-role badge-role-pasajero mb-2">Compra Confirmada</span>
             <h1 class="h2 fw-bold text-success mb-1">¡Compra Confirmada!</h1>
-            <p class="text-secondary mb-0">Tu reserva <strong>@Model.codigoReserva</strong> ha sido confirmada.</p>
+            <p class="text-secondary mb-0">Tu reserva <strong>@Model.codigoReserva</strong> y tu pago fueron confirmados correctamente.</p>
         </div>
 
         <!-- Etiquetas diferenciadas de Reserva, Compra y Pago (RT-04) -->
@@ -43,7 +44,7 @@
             <dd class="col-sm-8 fw-bold text-danger">@Model.codigoReserva</dd>
             <dt class="col-sm-4">Código de Operación</dt>
             <dd class="col-sm-8">@(pago?.codigoOperacion ?? "—") (@(pago?.marcaTarjeta) terminada en @(pago?.ultimosCuatroDigitos))</dd>
-            <dt class="col-sm-4">Comprobante</dt>
+            <dt class="col-sm-4">Comprobante Académico</dt>
             <dd class="col-sm-8 fw-bold">@(compra?.FacturaAcademica?.numero ?? "—")</dd>
             <dt class="col-sm-4">Total Pagado</dt>
             <dd class="col-sm-8 fw-bold text-success">@(compra?.ImporteTexto ?? Model.TotalTexto) USD</dd>

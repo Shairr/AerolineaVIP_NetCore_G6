@@ -34,6 +34,12 @@ namespace AerolineaVIP.Models
         // Valida elegibilidad para Check-in (DP-12 / RF-035 / RF-037)
         public (bool Elegible, string Motivo) EvaluarElegibilidadCheckIn(Reserva? reserva, Compra? compra, bool esAsistenciaCounter = false)
         {
+            return EvaluarElegibilidadCheckIn(reserva, compra, DateTime.UtcNow, esAsistenciaCounter);
+        }
+
+        //********************************************
+        public (bool Elegible, string Motivo) EvaluarElegibilidadCheckIn(Reserva? reserva, Compra? compra, DateTime ahoraUtc, bool esAsistenciaCounter = false)
+        {
             if (TieneCheckIn)
                 return (false, "El pasajero ya cuenta con check-in completado.");
 
@@ -55,15 +61,26 @@ namespace AerolineaVIP.Models
             // Ventana temporal DP-12 (entre 24h y 2h antes para web; counter permite asistencia de emergencia)
             if (VueloDetalle != null && !esAsistenciaCounter)
             {
-                double horasRestantes = (VueloDetalle.FechaHoraSalidaUtc - DateTime.UtcNow).TotalHours;
+                double horasRestantes = (VueloDetalle.FechaHoraSalidaUtc - ahoraUtc).TotalHours;
                 if (horasRestantes < 2 && horasRestantes > 0)
                 {
-                    return (false, "Check-in web cerrado (menos de 2 horas para la salida). Acuda al counter presencial.");
+                    return (false, "El check-in en línea cierra 2 horas antes de la salida. Acuda al mostrador del aeropuerto.");
                 }
             }
 
             return (true, "Elegible para check-in en línea.");
         }
+
+        public static CheckInEmb CrearCheckInCompletado(int siguienteIdSql, DateTime ahoraUtc)
+        {
+            return new CheckInEmb
+            {
+                idSql = siguienteIdSql,
+                fechaRegistro = ahoraUtc,
+                estado = "COMPLETADO"
+            };
+        }
+        //********************************************
     }
 
     public class AsignacionMetadata

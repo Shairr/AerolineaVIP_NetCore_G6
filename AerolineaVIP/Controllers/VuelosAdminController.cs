@@ -349,14 +349,7 @@ namespace AerolineaVIP.Controllers
                 return null;
             }
             var frecuencia = ruta.frecuencias.First(f => f.idSql == form.frecuenciaIdSql);
-
             var fecha = DateTime.SpecifyKind(form.fechaOperacion.Date, DateTimeKind.Utc);
-            int dia = ((int)fecha.DayOfWeek + 6) % 7 + 1;
-            if (dia != frecuencia.diaSemana)
-            {
-                ModelState.AddModelError(nameof(Vuelo.fechaOperacion),
-                    $"La fecha cae {Dias[dia]}, pero esta frecuencia opera los {Dias[frecuencia.diaSemana]}.");
-            }
 
             if (original == null && (!frecuencia.activa || !ruta.activa))
             {
@@ -377,12 +370,10 @@ namespace AerolineaVIP.Controllers
             {
                 filtroDuplicado &= Builders<Vuelo>.Filter.Ne(v => v._id, original._id);
             }
-            if (await _context.Vuelos.Find(filtroDuplicado).AnyAsync())
-            {
-                ModelState.AddModelError(nameof(Vuelo.fechaOperacion), "Ya existe un vuelo de esta frecuencia en esa fecha.");
-            }
+            bool existeDuplicado = await _context.Vuelos.Find(filtroDuplicado).AnyAsync();
 
             Aeronave? aeronave = null;
+            var mismoDia = new List<Vuelo>();
             if (!string.IsNullOrEmpty(form.aeronaveId))
             {
                 if (ObjectId.TryParse(form.aeronaveId, out _))
@@ -394,92 +385,46 @@ namespace AerolineaVIP.Controllers
                 {
                     ModelState.AddModelError(nameof(Vuelo.aeronaveId), "Seleccione una aeronave válida.");
                 }
-                else
+                else if (form.estado != "CANCELADO")
                 {
-                    bool cambiaAeronave = original?.aeronave?.aeronaveId != aeronave._id;
-                    if (cambiaAeronave && aeronave.estado != "DISPONIBLE")
+                    var filtroMismoDia = Builders<Vuelo>.Filter.Eq(v => v.aeronave!.aeronaveId, aeronave._id)
+                                       & Builders<Vuelo>.Filter.Eq(v => v.fechaOperacion, fecha)
+                                       & Builders<Vuelo>.Filter.Ne(v => v.estado, "CANCELADO");
+                    if (original != null)
                     {
-                        ModelState.AddModelError(nameof(Vuelo.aeronaveId), "La aeronave seleccionada no está disponible.");
+                        filtroMismoDia &= Builders<Vuelo>.Filter.Ne(v => v._id, original._id);
                     }
-
-                    if (form.estado != "CANCELADO")
-                    {
-                        var filtroMismoDia = Builders<Vuelo>.Filter.Eq(v => v.aeronave!.aeronaveId, aeronave._id)
-                                           & Builders<Vuelo>.Filter.Eq(v => v.fechaOperacion, fecha)
-                                           & Builders<Vuelo>.Filter.Ne(v => v.estado, "CANCELADO");
-                        if (original != null)
-                        {
-                            filtroMismoDia &= Builders<Vuelo>.Filter.Ne(v => v._id, original._id);
-                        }
-
-                        var mismoDia = await _context.Vuelos.Find(filtroMismoDia).ToListAsync();
-                        var salida = TimeSpan.Parse(frecuencia.horaSalida);
-                        var llegada = TimeSpan.Parse(frecuencia.horaLlegada);
-
-                        // Validar solapamiento horario + margen mínimo de turnaround de 60 min (RT-03 / DP-03)
-                        var cruce = mismoDia.FirstOrDefault(o =>
-                        {
-                            var oSalida = TimeSpan.Parse(o.frecuencia.horaSalida);
-                            var oLlegada = TimeSpan.Parse(o.frecuencia.horaLlegada);
-                            bool solapa = salida < oLlegada && oSalida < llegada;
-                            bool turnaroundInsuficiente =
-                                (salida >= oLlegada && (salida - oLlegada).TotalMinutes < 60) ||
-                                (oSalida >= llegada && (oSalida - llegada).TotalMinutes < 60);
-                            return solapa || turnaroundInsuficiente;
-                        });
-
-                        if (cruce != null)
-                        {
-                            ModelState.AddModelError(nameof(Vuelo.aeronaveId),
-                                $"Conflicto operativo: la aeronave {aeronave.matricula} ya tiene el vuelo {cruce.RutaTexto} de {cruce.HorarioTexto} ese día (se requieren al menos 60 min de escala).");
-                        }
-                    }
+                    mismoDia = await _context.Vuelos.Find(filtroMismoDia).ToListAsync();
                 }
             }
 
-            if (original != null)
-            {
-                bool cambiaProgramacion = original.frecuencia.idSql != frecuencia.idSql || original.fechaOperacion != fecha;
-                bool quitaAeronave = original.aeronave != null && aeronave == null;
+            bool tieneAsignaciones = original != null && await TieneAsignacionesAsync(original._id);
 
-                if ((cambiaProgramacion || quitaAeronave) && await TieneAsignacionesAsync(original._id))
-                {
-                    ModelState.AddModelError("",
-                        "El vuelo tiene asientos asignados: no se puede cambiar su frecuencia o fecha, ni quitarle la aeronave.");
-                }
+            //********************************************
+            // Delegación total de reglas de negocio al Modelo (Vuelo_PARTIAL.cs)
+            var aeronaveParaValidar = (original != null && aeronave != null && original.aeronave?.aeronaveId == aeronave._id && !aeronave.EstaDisponibleParaVuelo())
+                ? new Aeronave { _id = aeronave._id, matricula = aeronave.matricula, estado = "DISPONIBLE", modelo = aeronave.modelo }
+                : aeronave;
+
+            var validacion = Vuelo.ValidarProgramacionVuelo(
+                ruta,
+                frecuencia,
+                fecha,
+                aeronaveParaValidar,
+                mismoDia,
+                existeDuplicado,
+                tieneAsignaciones,
+                original);
+
+            if (!validacion.Valido)
+            {
+                ModelState.AddModelError(validacion.Campo ?? string.Empty, validacion.Error!);
             }
 
             if (!ModelState.IsValid) return null;
 
-            return new Vuelo
-            {
-                _id = original?._id ?? ObjectId.GenerateNewId().ToString(),
-                idSql = original?.idSql ?? 0,
-                fechaOperacion = fecha,
-                estado = form.estado,
-                ruta = new RutaVuelo
-                {
-                    rutaId = ruta._id,
-                    tarifaReferencial = ruta.tarifaReferencial,
-                    origen = ruta.origen,
-                    destino = ruta.destino
-                },
-                frecuencia = new FrecuenciaVuelo
-                {
-                    idSql = frecuencia.idSql,
-                    diaSemana = frecuencia.diaSemana,
-                    horaSalida = frecuencia.horaSalida,
-                    horaLlegada = frecuencia.horaLlegada
-                },
-                aeronave = aeronave == null ? null : new AeronaveVuelo
-                {
-                    aeronaveId = aeronave._id,
-                    matricula = aeronave.matricula,
-                    modelo = aeronave.modelo.nombre,
-                    fabricante = aeronave.modelo.fabricante,
-                    capacidadAsientos = aeronave.modelo.capacidadAsientos
-                }
-            };
+            return Vuelo.ConstruirDesdeFrecuencia(ruta, frecuencia, fecha, aeronave, form.estado, original);
+            //********************************************
         }
 
         private async Task<bool> TieneAsignacionesAsync(string vueloId) =>

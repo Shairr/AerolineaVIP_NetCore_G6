@@ -8,43 +8,42 @@
 
 <div class="container my-4 d-flex justify-content-center">
     <div class="card card-avianca shadow-2 p-4" style="max-width: 560px; width: 100%;">
-        <h2 class="h3 fw-bold mb-4">Crear Usuario del Sistema</h2>
+        <h2 class="h3 fw-bold mb-1">Crear Usuario del Sistema</h2>
+        <p class="text-secondary small mb-4">Acción exclusiva del Superusuario para crear cuentas operativas o administrativas.</p>
 
-        <form asp-action="Create" method="post">
+        @{
+            var listaRoles = new SelectList(rolesDisponibles);
+        }
+        @using (Html.BeginForm("Create", "Usuarios", FormMethod.Post))
+        {
             @Html.AntiForgeryToken()
             <div asp-validation-summary="All" class="text-danger mb-3"></div>
 
             <div class="mb-3">
-                <label for="userName" class="form-label fw-semibold">Nombre de usuario <span class="text-danger">*</span></label>
-                <input type="text" id="userName" name="userName" class="form-control" required maxlength="50" />
+                @Html.Label("userName", "Nombre de usuario *", new { @class = "form-label fw-semibold" })
+                @Html.TextBox("userName", string.Empty, new { id = "userName", @class = "form-control", required = "required", maxlength = "50" })
             </div>
 
             <div class="mb-3">
-                <label for="email" class="form-label fw-semibold">Correo electrónico <span class="text-danger">*</span></label>
-                <input type="email" id="email" name="email" class="form-control" required maxlength="100" />
+                @Html.Label("email", "Correo electrónico *", new { @class = "form-label fw-semibold" })
+                @Html.TextBox("email", string.Empty, new { id = "email", type = "email", @class = "form-control", required = "required", maxlength = "100" })
             </div>
 
             <div class="mb-3">
-                <label for="password" class="form-label fw-semibold">Contraseña <span class="text-danger">*</span></label>
-                <input type="password" id="password" name="password" class="form-control" required minlength="3" />
+                @Html.Label("password", "Contraseña *", new { @class = "form-label fw-semibold" })
+                @Html.Password("password", string.Empty, new { id = "password", @class = "form-control", required = "required", minlength = "3" })
             </div>
 
             <div class="mb-4">
-                <label for="rolSeleccionado" class="form-label fw-semibold">Rol inicial <span class="text-danger">*</span></label>
-                <select id="rolSeleccionado" name="rolSeleccionado" class="form-select" required>
-                    <option value="">-- Seleccione un rol --</option>
-                    @foreach (var rol in rolesDisponibles)
-                    {
-                        <option value="@rol">@rol</option>
-                    }
-                </select>
-            </div> 
+                @Html.Label("rolSeleccionado", "Rol inicial *", new { @class = "form-label fw-semibold" })
+                @Html.DropDownList("rolSeleccionado", listaRoles, "-- Seleccione un rol --", new { id = "rolSeleccionado", @class = "form-select", required = "required" })
+            </div>
 
             <div class="d-flex justify-content-between">
                 <a asp-action="Index" class="btn btn-avianca-secondary">Volver</a>
                 <button type="submit" class="btn btn-avianca-primary">Crear Usuario</button>
             </div>
-        </form>
+        }
     </div>
 </div>
 @**********************************************@

@@ -1,3 +1,4 @@
 <Solution>
   <Project Path="AerolineaVIP/AerolineaVIP.csproj" />
+  <Project Path="Pruebas/AerolineaVIP.Tests/AerolineaVIP.Tests.csproj" />
 </Solution>

@@ -103,7 +103,7 @@ namespace AerolineaVIP.Areas.Identity.Pages.Account
             // Validación de consentimiento de privacidad en servidor (evita conflicto de jQuery Validate con [Range] en checkboxes)
             if (Input == null || !Input.AceptaPrivacidad)
             {
-                ModelState.AddModelError("Input.AceptaPrivacidad", "Debe aceptar los términos y la política de privacidad.");
+                ModelState.AddModelError("Input.AceptaPrivacidad", "Debe aceptar los términos de uso y la política de privacidad.");
             }
             //********************************************
 

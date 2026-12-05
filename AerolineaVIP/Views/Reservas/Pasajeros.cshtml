@@ -8,7 +8,7 @@
     ViewData["PasoActual"] = 2;
     var vuelo = ViewBag.Vuelo as AerolineaVIP.Models.Vuelo;
     var asientos = ViewBag.Asientos as List<string> ?? new List<string>();
-    var tiposDoc = ViewBag.TiposDocumento as List<AerolineaVIP.Models.Catalogo> ?? new List<AerolineaVIP.Models.Catalogo>();
+    var tiposDoc = ViewBag.TiposDocumento as SelectList;
 }
 
 <div class="container my-4">
@@ -17,16 +17,17 @@
     <div class="row g-4">
         <div class="col-lg-8">
             <div class="card card-avianca shadow-1 p-4">
-                <h1 class="h3 fw-bold mb-4">Datos del Pasajero</h1>
+                <span class="badge-role badge-role-cliente mb-2">Paso 2 de 4</span>
+                <h1 class="h3 fw-bold mb-1">Registro de Datos del Pasajero</h1>
+                <p class="text-secondary small mb-4">Ingresa los datos de cada pasajero tal como aparecen en su documento de identidad. No se permiten pasajeros duplicados en el mismo vuelo.</p>
 
                 <form asp-action="Pasajeros" method="post">
-                    @Html.AntiForgeryToken()
-                    <div asp-validation-summary="All" class="alert alert-danger py-2 small"></div>
+                    <div asp-validation-summary="ModelOnly" class="alert alert-danger py-2 small"></div>
 
                     @for (int i = 0; i < Model.Count; i++)
                     {
                         var asientoCod = i < asientos.Count ? asientos[i] : "";
-                        <div class="border rounded-3 p-3 mb-4 bg-light pasajero-bloque">
+                        <div class="border rounded-3 p-3 mb-4 bg-light">
                             <div class="d-flex justify-content-between align-items-center mb-3">
                                 <h5 class="fw-bold mb-0">Pasajero @(i + 1)</h5>
                                 <span class="badge bg-danger rounded-pill px-3">Asiento @asientoCod</span>
@@ -34,50 +35,45 @@
 
                             <div class="row g-3 mb-3">
                                 <div class="col-md-5">
-                                    <label class="form-label small fw-semibold">Tipo de documento <span class="text-danger">*</span></label>
-                                    <select name="pasajeros[@i].tipoDocumentoCodigo" class="form-select tipo-doc-select" required>
-                                        @foreach (var t in tiposDoc)
-                                        {
-                                            if (Model[i].tipoDocumentoCodigo == t.codigo)
-                                            {
-                                                <option value="@t.codigo" selected>@t.descripcion</option>
-                                            }
-                                            else
-                                            {
-                                                <option value="@t.codigo">@t.descripcion</option>
-                                            }
-                                        }
-                                    </select>
+                                    <label asp-for="@Model[i].tipoDocumentoCodigo" class="form-label small fw-semibold"></label>
+                                    <select asp-for="@Model[i].tipoDocumentoCodigo" asp-items="tiposDoc" class="form-select"></select>
+                                    <span asp-validation-for="@Model[i].tipoDocumentoCodigo" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-7">
-                                    <label class="form-label small fw-semibold">Número de documento <span class="text-danger">*</span></label>
-                                    <input name="pasajeros[@i].numeroDocumento" value="@Model[i].numeroDocumento" class="form-control num-doc-input" required maxlength="@(Model[i].tipoDocumentoCodigo == "PASAPORTE" ? 15 : 10)" placeholder="Ej: 1710000001" />
+                                    <label asp-for="@Model[i].numeroDocumento" class="form-label small fw-semibold"></label>
+                                    <input asp-for="@Model[i].numeroDocumento" class="form-control" placeholder="Ej: 1710000001 o A1234567" />
+                                    <span asp-validation-for="@Model[i].numeroDocumento" class="text-danger small"></span>
                                 </div>
                             </div>
 
                             <div class="row g-3 mb-3">
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold">Nombres <span class="text-danger">*</span></label>
-                                    <input name="pasajeros[@i].nombres" value="@Model[i].nombres" class="form-control" required maxlength="50" />
+                                    <label asp-for="@Model[i].nombres" class="form-label small fw-semibold"></label>
+                                    <input asp-for="@Model[i].nombres" class="form-control" />
+                                    <span asp-validation-for="@Model[i].nombres" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-6">
-                                    <label class="form-label small fw-semibold">Apellidos <span class="text-danger">*</span></label>
-                                    <input name="pasajeros[@i].apellidos" value="@Model[i].apellidos" class="form-control" required maxlength="50" />
+                                    <label asp-for="@Model[i].apellidos" class="form-label small fw-semibold"></label>
+                                    <input asp-for="@Model[i].apellidos" class="form-control" />
+                                    <span asp-validation-for="@Model[i].apellidos" class="text-danger small"></span>
                                 </div>
                             </div>
 
                             <div class="row g-3">
                                 <div class="col-md-4">
-                                    <label class="form-label small fw-semibold">Fecha de nacimiento</label>
-                                    <input type="date" name="pasajeros[@i].fechaNacimiento" value="@(Model[i].fechaNacimiento?.ToString("yyyy-MM-dd"))" class="form-control" />
+                                    <label asp-for="@Model[i].fechaNacimiento" class="form-label small fw-semibold"></label>
+                                    <input asp-for="@Model[i].fechaNacimiento" class="form-control" />
+                                    <span asp-validation-for="@Model[i].fechaNacimiento" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small fw-semibold">Correo electrónico</label>
-                                    <input type="email" name="pasajeros[@i].correo" value="@Model[i].correo" class="form-control" maxlength="100" />
+                                    <label asp-for="@Model[i].correo" class="form-label small fw-semibold"></label>
+                                    <input asp-for="@Model[i].correo" class="form-control" />
+                                    <span asp-validation-for="@Model[i].correo" class="text-danger small"></span>
                                 </div>
                                 <div class="col-md-4">
-                                    <label class="form-label small fw-semibold">Teléfono celular</label>
-                                    <input name="pasajeros[@i].telefono" value="@Model[i].telefono" class="form-control" maxlength="10" placeholder="09xxxxxxxx" />
+                                    <label asp-for="@Model[i].telefono" class="form-label small fw-semibold"></label>
+                                    <input asp-for="@Model[i].telefono" class="form-control" placeholder="09xxxxxxxx" />
+                                    <span asp-validation-for="@Model[i].telefono" class="text-danger small"></span>
                                 </div>
                             </div>
                         </div>
@@ -105,25 +101,4 @@
         </div>
     </div>
 </div>
-
-@section Scripts {
-    <script>
-        (function () {
-            document.querySelectorAll(".pasajero-bloque").forEach(function (bloque) {
-                const select = bloque.querySelector(".tipo-doc-select");
-                const input = bloque.querySelector(".num-doc-input");
-                function actualizarMax() {
-                    if (!select || !input) return;
-                    const max = select.value === "PASAPORTE" ? 15 : 10;
-                    input.maxLength = max;
-                    if (input.value.length > max) {
-                        input.value = input.value.slice(0, max);
-                    }
-                }
-                select?.addEventListener("change", actualizarMax);
-                actualizarMax();
-            });
-        })();
-    </script>
-}
 @**********************************************@

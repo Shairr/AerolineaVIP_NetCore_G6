@@ -1,6 +1,7 @@
 //********************************************
 // Contexto MongoDB asíncrono para las 11 colecciones de AerolineaVIP_MongoBD
 //********************************************
+using System.Collections.Concurrent;
 using AerolineaVIP.Models;
 using Microsoft.Extensions.Options;
 using MongoDB.Bson;
@@ -10,6 +11,14 @@ namespace AerolineaVIP.Data
 {
     public class AerolineaMongoContext
     {
+        // Semáforos asíncronos por vuelo para prevenir sobreventa ante solicitudes concurrentes (RF-050 / CP-013)
+        private static readonly ConcurrentDictionary<string, SemaphoreSlim> _semaforosVuelo = new();
+
+        public static SemaphoreSlim ObtenerSemaforoVuelo(string vueloId)
+        {
+            return _semaforosVuelo.GetOrAdd(vueloId, _ => new SemaphoreSlim(1, 1));
+        }
+
         public IMongoDatabase Database { get; }
         public IMongoCollection<Catalogo> Catalogos { get; }
         public IMongoCollection<Aeropuerto> Aeropuertos { get; }

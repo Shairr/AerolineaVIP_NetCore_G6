@@ -170,7 +170,10 @@ namespace AerolineaVIP.Controllers
 
                 bool esSuperusuario = User.IsInRole("Superusuario");
                 var rolesActuales = await _userManager.GetRolesAsync(user);
-                var nuevosRoles = (rolesSeleccionados ?? Array.Empty<string>()).Distinct().ToList();
+                var nuevosRoles = (rolesSeleccionados ?? Array.Empty<string>())
+                    .Where(r => !string.IsNullOrWhiteSpace(r) && !string.Equals(r, "false", StringComparison.OrdinalIgnoreCase))
+                    .Distinct()
+                    .ToList();
 
                 // Seguridad en servidor: solo el Superusuario puede asignar o revocar roles elevados
                 if (!esSuperusuario)

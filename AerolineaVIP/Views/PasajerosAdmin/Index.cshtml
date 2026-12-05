@@ -14,6 +14,7 @@
 <div class="container my-4">
     <div class="d-flex flex-wrap justify-content-between align-items-center mb-3 gap-3">
         <div>
+            <span class="badge-role badge-role-administrador mb-1">Gestión de Pasajeros</span>
             <h1 class="h2 fw-bold mb-0">Gestión de Usuarios, Pasajeros y Reservas</h1>
         </div>
         @if (puedeCrear)
@@ -27,22 +28,23 @@
         <li class="nav-item"><a class="nav-link text-dark" asp-controller="Reservas" asp-action="MisReservas">Reservas</a></li>
         @if (User.IsInRole("Superusuario") || User.IsInRole("Administrador"))
         {
-            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">Usuarios y Roles</a></li>
+            <li class="nav-item"><a class="nav-link text-dark" asp-controller="Usuarios" asp-action="Index">Usuarios y Roles (SQL Identity)</a></li>
         }
     </ul>
 
-    <form asp-action="Index" method="get" class="card card-avianca shadow-1 p-3 mb-4">
+    @using (Html.BeginForm("Index", "PasajerosAdmin", FormMethod.Get, new { @class = "card card-avianca shadow-1 p-3 mb-4" }))
+    {
         <div class="row g-2 align-items-end">
             <div class="col-md-9">
-                <label class="form-label small fw-semibold">Buscar por documento, nombres, apellidos o correo</label>
-                <input type="text" name="busqueda" value="@ViewBag.Busqueda" class="form-control" placeholder="Ej: 1710000001 o Cevallos" />
+                @Html.Label("busqueda", "Buscar por documento, nombres, apellidos o correo", new { @class = "form-label small fw-semibold" })
+                @Html.TextBox("busqueda", ViewBag.Busqueda as string, new { @class = "form-control", placeholder = "Ej: 1710000001 o Cevallos" })
             </div>
             <div class="col-md-3 d-flex gap-2">
                 <button type="submit" class="btn btn-avianca-primary-sm flex-grow-1">Buscar</button>
                 <a asp-action="Index" class="btn btn-avianca-outline-sm">Limpiar</a>
             </div>
         </div>
-    </form>
+    }
 
     <div class="card card-avianca border-0 shadow-1">
         <div class="table-responsive">

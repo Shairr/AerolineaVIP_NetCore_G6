@@ -1,13 +1,13 @@
 //********************************************
 // Pantallas 8 a 14 y 16: Flujo Completo de Reservas, Pago Simulado, Cancelación y Comprobantes
-// (100% asíncrono, MongoDB + SQL Server Identity, sin ViewModels)
+// (100% asíncrono, MongoDB + SQL Server Identity, sin ViewModels, sin serialización JSON, lógica en Models)
 //********************************************
-using System.Text.Json;
 using AerolineaVIP.Data;
 using AerolineaVIP.Models;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Mvc.Rendering;
 using MongoDB.Bson;
 using MongoDB.Driver;
 
@@ -22,7 +22,6 @@ namespace AerolineaVIP.Controllers
 
         private const string SessionVueloId = "Reserva_VueloId";
         private const string SessionAsientos = "Reserva_Asientos";
-        private const string SessionPasajerosJson = "Reserva_PasajerosJson";
 
         public ReservasController(
             AerolineaMongoContext context,
@@ -87,37 +86,21 @@ namespace AerolineaVIP.Controllers
 
             try
             {
-                var codigos = (asientosSeleccionados ?? "")
-                    .Split(',', StringSplitOptions.RemoveEmptyEntries)
-                    .Select(c => c.Trim().ToUpperInvariant())
-                    .Distinct()
-                    .ToList();
-
-                if (codigos.Count == 0 || codigos.Count > 7)
-                {
-                    TempData["Error"] = "Debe seleccionar entre 1 y 7 asientos disponibles.";
-                    return RedirectToAction(nameof(SeleccionarAsientos), new { vueloId });
-                }
-
                 var asignaciones = await _context.ObtenerAsignacionesQueOcupanAsync(
                     Builders<Asignacion>.Filter.Eq(a => a.vueloId, vueloId));
-                var ocupados = asignaciones.Select(a => Aeronave.MapearNumeroACodigo(a.numeroAsiento)).ToHashSet();
 
-                if (asignaciones.Count + codigos.Count > 7)
+                // Lógica de negocio delegada al Modelo (Vuelo_PARTIAL.cs)
+                var codigosSolicitados = (asientosSeleccionados ?? string.Empty)
+                    .Split(',', StringSplitOptions.RemoveEmptyEntries);
+                var validacion = Vuelo.ValidarSeleccionAsientos(asignaciones, codigosSolicitados);
+                if (!validacion.Valido)
                 {
-                    TempData["Error"] = "La solicitud supera la capacidad máxima de 7 asientos del Embraer Phenom 300E.";
-                    return RedirectToAction(nameof(SeleccionarAsientos), new { vueloId });
-                }
-
-                var conflicto = codigos.FirstOrDefault(c => ocupados.Contains(c) || Aeronave.MapearCodigoANumero(c) == 0);
-                if (conflicto != null)
-                {
-                    TempData["Error"] = $"El asiento {conflicto} ya no está disponible o no es válido. Por favor seleccione otro.";
+                    TempData["Error"] = validacion.Error;
                     return RedirectToAction(nameof(SeleccionarAsientos), new { vueloId });
                 }
 
                 HttpContext.Session.SetString(SessionVueloId, vueloId);
-                HttpContext.Session.SetString(SessionAsientos, string.Join(",", codigos));
+                HttpContext.Session.SetString(SessionAsientos, string.Join(",", validacion.CodigosNormalizados));
                 return RedirectToAction(nameof(Pasajeros));
             }
             catch (Exception ex)
@@ -151,16 +134,8 @@ namespace AerolineaVIP.Controllers
                 var asientos = asientosStr.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
                 var tiposDoc = await _context.Catalogos.Find(c => c.tipo == "TipoDocumentoIdentidad").ToListAsync();
 
-                var listaPasajeros = new List<Pasajero>();
-                var jsonPrevio = HttpContext.Session.GetString(SessionPasajerosJson);
-                if (!string.IsNullOrEmpty(jsonPrevio))
-                {
-                    var deserializados = JsonSerializer.Deserialize<List<Pasajero>>(jsonPrevio);
-                    if (deserializados != null && deserializados.Count == asientos.Count)
-                    {
-                        listaPasajeros = deserializados;
-                    }
-                }
+                var previos = Pasajero.LeerDeSesion(HttpContext.Session);
+                var listaPasajeros = previos.Count == asientos.Count ? previos : new List<Pasajero>();
 
                 while (listaPasajeros.Count < asientos.Count)
                 {
@@ -169,7 +144,7 @@ namespace AerolineaVIP.Controllers
 
                 ViewBag.Vuelo = vuelo;
                 ViewBag.Asientos = asientos;
-                ViewBag.TiposDocumento = tiposDoc;
+                ViewBag.TiposDocumento = new SelectList(tiposDoc, "codigo", "descripcion");
                 return View(listaPasajeros);
             }
             catch (Exception ex)
@@ -194,41 +169,23 @@ namespace AerolineaVIP.Controllers
             var tiposDoc = await _context.Catalogos.Find(c => c.tipo == "TipoDocumentoIdentidad").ToListAsync();
             ViewBag.Vuelo = vuelo;
             ViewBag.Asientos = asientos;
-            ViewBag.TiposDocumento = tiposDoc;
+            ViewBag.TiposDocumento = new SelectList(tiposDoc, "codigo", "descripcion");
 
             try
             {
-                if (pasajeros == null || pasajeros.Count != asientos.Count)
+                // Lógica de negocio delegada al Modelo (Pasajero_PARTIAL.cs)
+                var errores = Pasajero.ValidarListaPasajerosSinDuplicados(pasajeros, asientos);
+                foreach (var err in errores)
                 {
-                    ModelState.AddModelError("", "Debe completar los datos de todos los pasajeros seleccionados.");
-                    return View(pasajeros ?? new List<Pasajero>());
-                }
-
-                var documentosUnicos = new HashSet<string>(StringComparer.OrdinalIgnoreCase);
-
-                for (int i = 0; i < pasajeros.Count; i++)
-                {
-                    var p = pasajeros[i];
-                    var error = p.ValidarReglasNegocio();
-                    if (error != null)
-                    {
-                        ModelState.AddModelError("", $"Pasajero {i + 1} (Asiento {asientos[i]}): {error}");
-                        continue;
-                    }
-
-                    var claveDoc = $"{p.tipoDocumentoCodigo}:{p.numeroDocumento}";
-                    if (!documentosUnicos.Add(claveDoc))
-                    {
-                        ModelState.AddModelError("", $"El documento {p.numeroDocumento} está duplicado en esta misma reserva.");
-                    }
+                    ModelState.AddModelError("", err);
                 }
 
                 if (!ModelState.IsValid)
                 {
-                    return View(pasajeros);
+                    return View(pasajeros ?? new List<Pasajero>());
                 }
 
-                HttpContext.Session.SetString(SessionPasajerosJson, JsonSerializer.Serialize(pasajeros));
+                Pasajero.GuardarEnSesion(HttpContext.Session, pasajeros!);
                 return RedirectToAction(nameof(Confirmar));
             }
             catch (Exception ex)
@@ -247,9 +204,9 @@ namespace AerolineaVIP.Controllers
         {
             var vueloId = HttpContext.Session.GetString(SessionVueloId);
             var asientosStr = HttpContext.Session.GetString(SessionAsientos);
-            var pasajerosJson = HttpContext.Session.GetString(SessionPasajerosJson);
+            var pasajeros = Pasajero.LeerDeSesion(HttpContext.Session);
 
-            if (string.IsNullOrEmpty(vueloId) || string.IsNullOrEmpty(asientosStr) || string.IsNullOrEmpty(pasajerosJson))
+            if (string.IsNullOrEmpty(vueloId) || string.IsNullOrEmpty(asientosStr) || pasajeros.Count == 0)
                 return RedirectToAction("Buscar", "Vuelos");
 
             try
@@ -257,7 +214,6 @@ namespace AerolineaVIP.Controllers
                 var vuelo = await _context.Vuelos.Find(v => v._id == vueloId).FirstOrDefaultAsync();
                 if (vuelo == null) return RedirectToAction("Buscar", "Vuelos");
 
-                var pasajeros = JsonSerializer.Deserialize<List<Pasajero>>(pasajerosJson) ?? new List<Pasajero>();
                 var asientos = asientosStr.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
 
                 ViewBag.Asientos = asientos;
@@ -279,17 +235,20 @@ namespace AerolineaVIP.Controllers
         {
             var vueloId = HttpContext.Session.GetString(SessionVueloId);
             var asientosStr = HttpContext.Session.GetString(SessionAsientos);
-            var pasajerosJson = HttpContext.Session.GetString(SessionPasajerosJson);
+            var pasajerosForm = Pasajero.LeerDeSesion(HttpContext.Session);
 
-            if (string.IsNullOrEmpty(vueloId) || string.IsNullOrEmpty(asientosStr) || string.IsNullOrEmpty(pasajerosJson))
+            if (string.IsNullOrEmpty(vueloId) || string.IsNullOrEmpty(asientosStr) || pasajerosForm.Count == 0)
                 return RedirectToAction("Buscar", "Vuelos");
 
             if (!aceptaCondiciones)
             {
-                TempData["Error"] = "Debe aceptar las condiciones de reserva y la política de cancelaciones.";
+                TempData["Error"] = "Debe aceptar las condiciones de reserva y el tiempo de retención de 20 minutos.";
                 return RedirectToAction(nameof(Confirmar));
             }
 
+            // Control de concurrencia asíncrono por vuelo para evitar sobreventa (RF-050 / CP-013)
+            var semaforo = AerolineaMongoContext.ObtenerSemaforoVuelo(vueloId);
+            await semaforo.WaitAsync();
             try
             {
                 var usuario = await _userManager.GetUserAsync(User);
@@ -299,33 +258,23 @@ namespace AerolineaVIP.Controllers
                 if (vuelo == null) return NotFound();
 
                 var asientos = asientosStr.Split(',', StringSplitOptions.RemoveEmptyEntries).ToList();
-                var pasajerosForm = JsonSerializer.Deserialize<List<Pasajero>>(pasajerosJson) ?? new List<Pasajero>();
 
-                // Revalidación final en servidor contra MongoDB (RF-015 / RF-022 / DP-07)
+                // Revalidación final en servidor delegada al Modelo (Vuelo_PARTIAL.cs — RF-015 / RF-022 / DP-07)
                 var asignacionesActuales = await _context.ObtenerAsignacionesQueOcupanAsync(
                     Builders<Asignacion>.Filter.Eq(a => a.vueloId, vueloId));
 
-                if (asignacionesActuales.Count + asientos.Count > 7)
+                var validacionAsientos = Vuelo.ValidarSeleccionAsientos(asignacionesActuales, asientos);
+                if (!validacionAsientos.Valido)
                 {
-                    TempData["Error"] = "La capacidad máxima de 7 asientos del vuelo ha sido alcanzada. Seleccione otro vuelo.";
+                    TempData["Error"] = validacionAsientos.Error;
                     return RedirectToAction(nameof(SeleccionarAsientos), new { vueloId });
-                }
-
-                var ocupados = asignacionesActuales.Select(a => a.numeroAsiento).ToHashSet();
-                foreach (var cod in asientos)
-                {
-                    int num = Aeronave.MapearCodigoANumero(cod);
-                    if (num == 0 || ocupados.Contains(num))
-                    {
-                        TempData["Error"] = $"El asiento {cod} acaba de ser ocupado por otra operación. Seleccione otro asiento.";
-                        return RedirectToAction(nameof(SeleccionarAsientos), new { vueloId });
-                    }
                 }
 
                 // 1. Crear o recuperar cada pasajero en colección pasajeros y verificar duplicado en el mismo vuelo (RF-017)
                 var pasajerosIds = new List<string>();
                 var ultimoPasajero = await _context.Pasajeros.Find(Builders<Pasajero>.Filter.Empty).SortByDescending(p => p.idSql).FirstOrDefaultAsync();
                 int nextPasajeroSql = (ultimoPasajero?.idSql ?? 0) + 1;
+                var ahoraUtc = DateTime.UtcNow;
 
                 var tiposDoc = (await _context.Catalogos.Find(c => c.tipo == "TipoDocumentoIdentidad").ToListAsync())
                     .ToDictionary(c => c.codigo);
@@ -341,7 +290,6 @@ namespace AerolineaVIP.Controllers
 
                     if (existente != null)
                     {
-                        // Verificar si ese pasajero ya tiene asiento activo en este mismo vuelo
                         bool yaEnVuelo = asignacionesActuales.Any(a => a.pasajeroId == existente._id);
                         if (yaEnVuelo)
                         {
@@ -353,40 +301,16 @@ namespace AerolineaVIP.Controllers
                     else
                     {
                         var desc = tiposDoc.TryGetValue(tipoCod, out var cat) ? cat.descripcion : tipoCod;
-                        var nuevoP = new Pasajero
-                        {
-                            _id = ObjectId.GenerateNewId().ToString(),
-                            idSql = nextPasajeroSql++,
-                            tipoDocumento = new TipoDocumentoEmb { codigo = tipoCod, descripcion = desc },
-                            numeroDocumento = numDoc,
-                            nombres = ValidadorEcuador.NormalizarNombrePropio(pForm.nombres),
-                            apellidos = ValidadorEcuador.NormalizarNombrePropio(pForm.apellidos),
-                            fechaNacimiento = pForm.fechaNacimiento.HasValue ? DateTime.SpecifyKind(pForm.fechaNacimiento.Value.Date, DateTimeKind.Utc) : null,
-                            correo = string.IsNullOrWhiteSpace(pForm.correo) ? null : ValidadorEcuador.NormalizarEmail(pForm.correo),
-                            telefono = string.IsNullOrWhiteSpace(pForm.telefono) ? null : ValidadorEcuador.NormalizarTelefono(pForm.telefono),
-                            fechaRegistro = DateTime.UtcNow
-                        };
+                        var nuevoP = pForm.ConstruirEntidadParaInsercion(nextPasajeroSql++, desc, ahoraUtc);
                         await _context.Pasajeros.InsertOneAsync(nuevoP);
                         pasajerosIds.Add(nuevoP._id);
                     }
                 }
 
-                // 2. Insertar Reserva en estado PENDIENTE con expiración de 20 minutos (DP-07)
+                // 2. Insertar Reserva en estado PENDIENTE con expiración de 20 min delegada al Modelo (DP-07)
                 var ultimaReserva = await _context.Reservas.Find(Builders<Reserva>.Filter.Empty).SortByDescending(r => r.idSql).FirstOrDefaultAsync();
                 int nextReservaSql = (ultimaReserva?.idSql ?? 0) + 1;
-                var ahoraUtc = DateTime.UtcNow;
-
-                var reserva = new Reserva
-                {
-                    _id = ObjectId.GenerateNewId().ToString(),
-                    idSql = nextReservaSql,
-                    codigoReserva = Reserva.GenerarCodigoReserva(nextReservaSql),
-                    usuarioId = usuario.Id,
-                    fechaCreacion = ahoraUtc,
-                    fechaExpiracion = ahoraUtc.AddMinutes(20),
-                    estado = "PENDIENTE"
-                };
-
+                var reserva = Reserva.CrearNuevaReserva(nextReservaSql, usuario.Id, ahoraUtc);
                 await _context.Reservas.InsertOneAsync(reserva);
 
                 // 3. Insertar Asignaciones en estado PENDIENTE (asiento Morado)
@@ -411,12 +335,12 @@ namespace AerolineaVIP.Controllers
                     await _context.Asignaciones.InsertOneAsync(asig);
                 }
 
-                // Limpiar carrito temporal de sesión
+                // Limpiar carrito temporal de sesión (sin JSON)
                 HttpContext.Session.Remove(SessionVueloId);
                 HttpContext.Session.Remove(SessionAsientos);
-                HttpContext.Session.Remove(SessionPasajerosJson);
+                Pasajero.LimpiarSesion(HttpContext.Session);
 
-                TempData["Exito"] = $"Reserva {reserva.codigoReserva} creada. Complete el pago para confirmarla.";
+                TempData["Exito"] = $"Reserva {reserva.codigoReserva} creada en estado PENDIENTE (retención de 20 minutos). Complete el pago para confirmarla.";
                 return RedirectToAction(nameof(Pagar), new { reservaId = reserva._id });
             }
             catch (MongoWriteException ex)
@@ -430,6 +354,10 @@ namespace AerolineaVIP.Controllers
                 _logger.LogError(ex, "Error inesperado al confirmar reserva.");
                 TempData["Error"] = "No se pudo registrar la reserva. Intente nuevamente.";
                 return RedirectToAction(nameof(Confirmar));
+            }
+            finally
+            {
+                semaforo.Release();
             }
         }
 
@@ -456,7 +384,7 @@ namespace AerolineaVIP.Controllers
                 if (reserva.EstaExpirada)
                 {
                     await MarcarReservaExpiradaAsync(reserva);
-                    TempData["Error"] = "El tiempo límite de esta reserva ha expirado y sus asientos fueron liberados.";
+                    TempData["Error"] = "El tiempo de retención de 20 minutos de esta reserva ha expirado y sus asientos fueron liberados.";
                     return RedirectToAction(nameof(MisReservas));
                 }
 
@@ -499,111 +427,55 @@ namespace AerolineaVIP.Controllers
                 form.reservaId = reserva._id;
                 form.importe = reserva.TotalReserva;
 
-                // Prevención de pago duplicado (RF-034 / RG-10)
-                if (reserva.CompraAsociada?.estado == "PAGADA" || reserva.CompraAsociada?.PagoAprobado != null)
-                {
-                    TempData["Error"] = "Esta reserva ya cuenta con una compra pagada y aprobada.";
-                    return RedirectToAction(nameof(Exito), new { reservaId = reserva._id });
-                }
-
-                if (reserva.estado != "PENDIENTE" || reserva.EstaExpirada)
-                {
-                    if (reserva.EstaExpirada) await MarcarReservaExpiradaAsync(reserva);
-                    TempData["Error"] = "La reserva ya no es elegible para pago (expirada o cancelada).";
-                    return RedirectToAction(nameof(MisReservas));
-                }
-
-                var validacion = form.ValidarPagoSimulado();
-                if (!validacion.Valido)
-                {
-                    ModelState.AddModelError("", validacion.Error!);
-                    await CargarCatalogosPagoAsync();
-                    return View(form);
-                }
-
                 var ahoraUtc = DateTime.UtcNow;
+
+                // Elegibilidad y pago delegados al Modelo (Reserva_PARTIAL.cs y Compra_PARTIAL.cs)
+                var elegibilidad = reserva.ValidarElegibilidadPago(ahoraUtc);
+                if (!elegibilidad.PuedePagar)
+                {
+                    if (elegibilidad.Expirada) await MarcarReservaExpiradaAsync(reserva);
+                    TempData["Error"] = elegibilidad.Error;
+                    return RedirectToAction(elegibilidad.YaPagada ? nameof(Exito) : nameof(MisReservas),
+                        elegibilidad.YaPagada ? new { reservaId = reserva._id } : null);
+                }
+
                 var compraExistente = reserva.CompraAsociada;
                 bool nuevaCompra = compraExistente == null;
 
                 if (nuevaCompra)
                 {
                     var ultimaCompra = await _context.Compras.Find(Builders<Compra>.Filter.Empty).SortByDescending(c => c.idSql).FirstOrDefaultAsync();
-                    compraExistente = new Compra
-                    {
-                        _id = ObjectId.GenerateNewId().ToString(),
-                        idSql = (ultimaCompra?.idSql ?? 0) + 1,
-                        reservaId = reserva._id,
-                        fechaCompra = ahoraUtc,
-                        importe = reserva.TotalReserva,
-                        moneda = "USD",
-                        estado = "PENDIENTE",
-                        claveIdempotencia = Guid.NewGuid().ToString(),
-                        pagos = new List<PagoEmb>(),
-                        comprobantes = new List<ComprobanteEmb>()
-                    };
+                    compraExistente = Compra.CrearNuevaCompra((ultimaCompra?.idSql ?? 0) + 1, reserva._id, reserva.TotalReserva, ahoraUtc);
                 }
 
                 var todasCompras = await _context.Compras.Find(Builders<Compra>.Filter.Empty).ToListAsync();
                 int nextPagoSql = todasCompras.SelectMany(c => c.pagos).Select(p => p.idSql).DefaultIfEmpty(0).Max() + 1;
-                int intentoNum = compraExistente!.pagos.Count + 1;
+                int nextCompSql = todasCompras.SelectMany(c => c.comprobantes).Select(c => c.idSql).DefaultIfEmpty(0).Max() + 1;
 
-                // Solo se persisten los últimos 4 dígitos — jamás PAN, CVV ni vencimiento (PCI-DSS DP-06)
-                var pago = new PagoEmb
+                var resultadoPago = compraExistente!.ProcesarIntentoPagoSimulado(reserva, form, nextPagoSql, nextCompSql, ahoraUtc);
+                if (!resultadoPago.Exito)
                 {
-                    idSql = nextPagoSql,
-                    fechaPago = ahoraUtc,
-                    importe = reserva.TotalReserva,
-                    estado = validacion.EsRechazadoSimulado ? "RECHAZADO" : "APROBADO",
-                    metodoPago = form.metodoPagoForm!,
-                    marcaTarjeta = form.marcaTarjetaForm!,
-                    ultimosCuatroDigitos = validacion.UltimosCuatro,
-                    nombreTitular = ValidadorEcuador.NormalizarNombrePropio(form.nombreTitularForm).ToUpperInvariant(),
-                    codigoOperacion = $"SIM-{reserva.codigoReserva}-{intentoNum:D2}",
-                    esSimulado = true,
-                    mensajeResultado = validacion.EsRechazadoSimulado
-                        ? "Pago rechazado. Verifique los datos de su tarjeta o intente con otro medio de pago."
-                        : "Pago aprobado satisfactoriamente."
-                };
-
-                compraExistente.pagos.Add(pago);
-
-                if (validacion.EsRechazadoSimulado)
-                {
-                    compraExistente.estado = "PENDIENTE";
-                    if (nuevaCompra)
-                        await _context.Compras.InsertOneAsync(compraExistente);
-                    else
-                        await _context.Compras.ReplaceOneAsync(c => c._id == compraExistente._id, compraExistente);
-
-                    ModelState.AddModelError("", "Pago rechazado. La reserva permanece pendiente; puede reintentar con otra tarjeta.");
+                    if (resultadoPago.Duplicado)
+                    {
+                        TempData["Error"] = resultadoPago.Error;
+                        return RedirectToAction(nameof(Exito), new { reservaId = reserva._id });
+                    }
+                    ModelState.AddModelError("", resultadoPago.Error!);
                     await CargarCatalogosPagoAsync();
                     return View(form);
                 }
-
-                // Pago APROBADO: emitir comprobantes ACAD-xxxxxx y CNF-xxxxxx (DP-05)
-                int nextCompSql = todasCompras.SelectMany(c => c.comprobantes).Select(c => c.idSql).DefaultIfEmpty(0).Max() + 1;
-                compraExistente.estado = "PAGADA";
-                compraExistente.comprobantes.Add(new ComprobanteEmb
-                {
-                    idSql = nextCompSql,
-                    tipo = "CONFIRMACION",
-                    numero = $"CNF-{nextCompSql:D6}",
-                    fechaEmision = ahoraUtc,
-                    estado = "EMITIDO"
-                });
-                compraExistente.comprobantes.Add(new ComprobanteEmb
-                {
-                    idSql = nextCompSql + 1,
-                    tipo = "FACTURA",
-                    numero = $"ACAD-{nextCompSql + 1:D6}",
-                    fechaEmision = ahoraUtc,
-                    estado = "EMITIDO"
-                });
 
                 if (nuevaCompra)
                     await _context.Compras.InsertOneAsync(compraExistente);
                 else
                     await _context.Compras.ReplaceOneAsync(c => c._id == compraExistente._id, compraExistente);
+
+                if (!resultadoPago.Aprobado)
+                {
+                    ModelState.AddModelError("", resultadoPago.Error!);
+                    await CargarCatalogosPagoAsync();
+                    return View(form);
+                }
 
                 // Actualizar Reserva -> CONFIRMADA y Asignaciones -> CONFIRMADA (asientos Rojos)
                 var updateReserva = Builders<Reserva>.Update
@@ -614,7 +486,7 @@ namespace AerolineaVIP.Controllers
                 var updateAsig = Builders<Asignacion>.Update.Set(a => a.estado, "CONFIRMADA");
                 await _context.Asignaciones.UpdateManyAsync(a => a.reservaId == reserva._id && a.estado == "PENDIENTE", updateAsig);
 
-                TempData["Exito"] = $"Pago aprobado ({pago.codigoOperacion}). Tu reserva {reserva.codigoReserva} está confirmada.";
+                TempData["Exito"] = $"Pago simulado APROBADO ({resultadoPago.PagoRegistrado!.codigoOperacion}). Tu reserva {reserva.codigoReserva} está CONFIRMADA.";
                 return RedirectToAction(nameof(Exito), new { reservaId = reserva._id });
             }
             catch (Exception ex)

@@ -6,6 +6,7 @@ using System.Globalization;
 using System.Text.RegularExpressions;
 using Microsoft.AspNetCore.Mvc;
 using Microsoft.AspNetCore.Mvc.ModelBinding.Validation;
+using MongoDB.Bson;
 using MongoDB.Bson.Serialization.Attributes;
 
 namespace AerolineaVIP.Models
@@ -84,6 +85,94 @@ namespace AerolineaVIP.Models
 
             return (true, null, rechazado, ultimosCuatro);
         }
+
+        //********************************************
+        // Lógica de negocio de compra, idempotencia y comprobantes académicos en el Modelo (DP-04..DP-06, RF-026..034, PU-06, CP-017, CP-018, CP-028)
+        public static Compra CrearNuevaCompra(int siguienteIdSql, string reservaId, decimal importeServidor, DateTime ahoraUtc)
+        {
+            return new Compra
+            {
+                _id = ObjectId.GenerateNewId().ToString(),
+                idSql = siguienteIdSql,
+                reservaId = reservaId,
+                fechaCompra = ahoraUtc,
+                importe = importeServidor,
+                moneda = "USD",
+                estado = "PENDIENTE",
+                claveIdempotencia = Guid.NewGuid().ToString(),
+                pagos = new List<PagoEmb>(),
+                comprobantes = new List<ComprobanteEmb>()
+            };
+        }
+
+        public (bool Exito, bool Aprobado, bool Duplicado, string? Error, PagoEmb? PagoRegistrado) ProcesarIntentoPagoSimulado(
+            Reserva reserva,
+            Compra formPago,
+            int siguientePagoIdSql,
+            int siguienteComprobanteIdSql,
+            DateTime ahoraUtc)
+        {
+            if (estado == "PAGADA" || PagoAprobado != null)
+            {
+                return (false, false, true, "Esta reserva ya cuenta con un pago aprobado.", null);
+            }
+
+            var validacion = formPago.ValidarPagoSimulado();
+            if (!validacion.Valido)
+            {
+                return (false, false, false, validacion.Error, null);
+            }
+
+            pagos ??= new List<PagoEmb>();
+            comprobantes ??= new List<ComprobanteEmb>();
+
+            int intentoNum = pagos.Count + 1;
+            var pago = new PagoEmb
+            {
+                idSql = siguientePagoIdSql,
+                fechaPago = ahoraUtc,
+                importe = reserva.TotalReserva > 0 ? reserva.TotalReserva : importe,
+                estado = validacion.EsRechazadoSimulado ? "RECHAZADO" : "APROBADO",
+                metodoPago = formPago.metodoPagoForm!,
+                marcaTarjeta = formPago.marcaTarjetaForm!,
+                ultimosCuatroDigitos = validacion.UltimosCuatro,
+                nombreTitular = ValidadorEcuador.NormalizarNombrePropio(formPago.nombreTitularForm).ToUpperInvariant(),
+                codigoOperacion = $"SIM-{reserva.codigoReserva}-{intentoNum:D2}",
+                esSimulado = true,
+                mensajeResultado = validacion.EsRechazadoSimulado
+                    ? "El pago fue rechazado por la entidad emisora. Verifique su tarjeta e intente nuevamente."
+                    : "Pago simulado aprobado satisfactoriamente."
+            };
+
+            pagos.Add(pago);
+
+            if (validacion.EsRechazadoSimulado)
+            {
+                estado = "PENDIENTE";
+                return (true, false, false, "Pago simulado RECHAZADO (terminación 0000). La reserva permanece PENDIENTE; puede reintentar con otra tarjeta ficticia.", pago);
+            }
+
+            estado = "PAGADA";
+            comprobantes.Add(new ComprobanteEmb
+            {
+                idSql = siguienteComprobanteIdSql,
+                tipo = "CONFIRMACION",
+                numero = $"CNF-{siguienteComprobanteIdSql:D6}",
+                fechaEmision = ahoraUtc,
+                estado = "EMITIDO"
+            });
+            comprobantes.Add(new ComprobanteEmb
+            {
+                idSql = siguienteComprobanteIdSql + 1,
+                tipo = "FACTURA",
+                numero = $"ACAD-{siguienteComprobanteIdSql + 1:D6}",
+                fechaEmision = ahoraUtc,
+                estado = "EMITIDO"
+            });
+
+            return (true, true, false, null, pago);
+        }
+        //********************************************
     }
 
     public class CompraMetadata
@@ -118,8 +207,7 @@ namespace AerolineaVIP.Models
         public string? nombreTitularForm { get; set; }
 
         [Display(Name = "Número de tarjeta")]
-        [Required(ErrorMessage = "Ingrese el número de tarjeta.")]
-        [StringLength(23, MinimumLength = 14, ErrorMessage = "El número de tarjeta debe tener entre 14 y 19 dígitos.")]
+        [Required(ErrorMessage = "Ingrese el número de tarjeta ficticia.")]
         public string? numeroTarjetaForm { get; set; }
 
         [Display(Name = "Mes de vencimiento")]

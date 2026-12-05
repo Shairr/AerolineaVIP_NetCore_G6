@@ -18,7 +18,9 @@
         <div class="col-lg-7">
             <div class="card card-avianca shadow-1 p-4">
                 <div class="text-center mb-2">
-                    <h1 class="h3 fw-bold mb-0">Selecciona tus asientos VIP</h1>
+                    <span class="badge-role badge-role-cliente mb-1">Paso 1 de 4</span>
+                    <h1 class="h3 fw-bold mb-1">Selecciona tus asientos VIP</h1>
+                    <p class="small text-secondary mb-0">Haz clic sobre los asientos disponibles (verdes) en la cabina Embraer Phenom 300E.</p>
                 </div>
 
                 <partial name="_MapaAsientos" model="Model" />
@@ -39,60 +41,27 @@
                     <div class="h4 fw-bold text-dark mt-2 mb-0">Total estimado: <span id="textoTotalEstimado">$ 0.00</span></div>
                 </div>
 
-                <form asp-action="SeleccionarAsientos" method="post" id="formSeleccionAsientos">
-                    @Html.AntiForgeryToken()
-                    <input type="hidden" name="vueloId" value="@Model._id" />
-                    <input type="hidden" name="asientosSeleccionados" id="inputAsientosSeleccionados" value="@preseleccion" />
+                <div id="contenedorSeleccionAsientos" data-precio="@Model.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture)">
+                    @using (Html.BeginForm("SeleccionarAsientos", "Reservas", FormMethod.Post, new { id = "formSeleccionAsientos" }))
+                    {
+                        @Html.AntiForgeryToken()
+                        @Html.Hidden("vueloId", Model._id)
+                        @Html.Hidden("asientosSeleccionados", preseleccion, new { id = "inputAsientosSeleccionados" })
 
-                    <div class="d-grid gap-2">
-                        <button type="submit" id="btnContinuarPasajeros" class="btn btn-avianca-primary" disabled>
-                            Continuar a datos del pasajero
-                        </button>
-                        <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-avianca-secondary">Regresar</a>
-                    </div>
-                </form>
+                        <div class="d-grid gap-2">
+                            <button type="submit" id="btnContinuarPasajeros" class="btn btn-avianca-primary" disabled>
+                                Continuar a datos del pasajero
+                            </button>
+                            <a asp-controller="Vuelos" asp-action="Buscar" class="btn btn-avianca-secondary">Regresar</a>
+                        </div>
+                    }
+                </div>
             </div>
         </div>
     </div>
 </div>
 
 @section Scripts {
-    <script>
-        (function () {
-            const precioUnitario = @Model.Precio.ToString(System.Globalization.CultureInfo.InvariantCulture);
-            const seleccionados = new Set((document.getElementById("inputAsientosSeleccionados").value || "").split(",").filter(Boolean));
-            const botones = document.querySelectorAll(".asiento-boton[data-estado='DISPONIBLE']");
-            const lblAsientos = document.getElementById("textoAsientosElegidos");
-            const lblTotal = document.getElementById("textoTotalEstimado");
-            const inputHidden = document.getElementById("inputAsientosSeleccionados");
-            const btnContinuar = document.getElementById("btnContinuarPasajeros");
-
-            function actualizarUI() {
-                const lista = Array.from(seleccionados);
-                inputHidden.value = lista.join(",");
-                lblAsientos.textContent = lista.length > 0 ? lista.join(", ") + " (" + lista.length + ")" : "Ninguno";
-                lblTotal.textContent = "$ " + (lista.length * precioUnitario).toFixed(2);
-                btnContinuar.disabled = lista.length === 0;
-            }
-
-            botones.forEach(btn => {
-                btn.addEventListener("click", () => {
-                    const codigo = btn.dataset.codigo;
-                    if (seleccionados.has(codigo)) {
-                        seleccionados.delete(codigo);
-                        btn.classList.remove("asiento-seleccionado");
-                        btn.querySelector(".asiento-subtexto").textContent = "Libre";
-                    } else if (seleccionados.size < 7) {
-                        seleccionados.add(codigo);
-                        btn.classList.add("asiento-seleccionado");
-                        btn.querySelector(".asiento-subtexto").textContent = "Elegido";
-                    }
-                    actualizarUI();
-                });
-            });
-
-            actualizarUI();
-        })();
-    </script>
+    <script src="~/js/seleccionar-asientos.js" asp-append-version="true"></script>
 }
 @**********************************************@

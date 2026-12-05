@@ -17,9 +17,10 @@
         </div>
 
         <div class="card-body p-4">
-            <form asp-action="EditarRoles" method="post">
+            @using (Html.BeginForm("EditarRoles", "Usuarios", FormMethod.Post))
+            {
                 @Html.AntiForgeryToken()
-                <input type="hidden" name="usuarioId" value="@Model.Id" />
+                @Html.Hidden("usuarioId", Model.Id)
 
                 <h6 class="fw-bold mb-3">Roles disponibles para asignar:</h6>
 
@@ -28,15 +29,8 @@
                     {
                         bool seleccionado = rolesAsignados.Contains(nombreRol);
                         <div class="form-check mb-2">
-                            <input class="form-check-input"
-                                   type="checkbox"
-                                   name="rolesSeleccionados"
-                                   value="@nombreRol"
-                                   id="rol_@nombreRol"
-                                   @(seleccionado ? "checked" : "") />
-                            <label class="form-check-label fw-semibold" for="rol_@nombreRol">
-                                @nombreRol
-                            </label>
+                            @Html.CheckBox("rolesSeleccionados", seleccionado, new { @class = "form-check-input", id = $"rol_{nombreRol}", value = nombreRol })
+                            @Html.Label($"rol_{nombreRol}", nombreRol, new { @class = "form-check-label fw-semibold" })
                         </div>
                     }
                 </div>
@@ -45,7 +39,7 @@
                     <a asp-action="Index" class="btn btn-avianca-secondary">Volver</a>
                     <button type="submit" class="btn btn-avianca-primary">Guardar Cambios</button>
                 </div>
-            </form>
+            }
         </div>
     </div>
 </div>

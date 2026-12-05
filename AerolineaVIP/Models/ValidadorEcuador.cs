@@ -94,7 +94,7 @@ namespace AerolineaVIP.Models
             return !string.IsNullOrEmpty(clean) && Regex.IsMatch(clean, @"^09\d{8}$");
         }
 
-        public static bool ValidarNombreApellido(string? texto, int maxLength = 50)
+        public static bool ValidarNombreApellido(string? texto, int maxLength = 60)
         {
             string clean = NormalizarEspacios(texto);
             if (string.IsNullOrEmpty(clean) || clean.Length < 2 || clean.Length > maxLength)
